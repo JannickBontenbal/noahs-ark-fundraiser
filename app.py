@@ -521,7 +521,7 @@ def login():
     password = str(payload.get("password", ""))
 
     if not admin_name:
-        return jsonify({"error": "Vul je naam in."}), 400
+        return jsonify({"error": "Vul uw naam in."}), 400
 
     if not ADMIN_PASSWORD_HASH:
         return jsonify({"error": "ADMIN_PASSWORD_HASH ontbreekt in .env."}), 500
@@ -850,7 +850,7 @@ def create_large_donation_form():
     if not description_primary:
         return jsonify({"error": "Omschrijving is verplicht."}), 400
     if not bool(payload.get("confirmed_transfer")):
-        return jsonify({"error": "Bevestig dat je het bedrag direct overmaakt."}), 400
+        return jsonify({"error": "Bevestig dat u het bedrag zelf via uw bank overmaakt."}), 400
 
     donation_row = {
         "amount": amount,
@@ -1165,7 +1165,7 @@ def build_large_donation_pdf(row):
     draw_line("Adres", "Batelier 14")
     draw_line("Postcode + woonplaats", "3323 JS Sliedrecht")
     draw_line("E-mail", "nederland@nacmu.org")
-    draw_line("Overgemaakt op", format_dutch_date(row.get("created_at")))
+    draw_line("Formulierdatum", format_dutch_date(row.get("created_at")))
 
     draw_section("Donateur")
     draw_line("Formuliernummer", str(row.get("id", ""))[:18])
@@ -1191,8 +1191,8 @@ def build_large_donation_pdf(row):
     draw_line("Bankrekeningnummer", "NL 59 RABO 0362 4439 55")
     draw_line("Ten name van", "Noah's Ark Children's Ministry")
     draw_line("Omschrijving", "Actie Guido 2027")
-    draw_wrapped("Dit formulier voert geen bankbetaling uit. Maak het bedrag zelf over via je bank. Hartelijk dank voor uw steun aan dit project!")
-    draw_wrapped("Deze directe donatie kan fiscaal aftrekbaar zijn. Bewaar dit formulier bij je administratie.")
+    draw_wrapped("Dit formulier voert geen bankbetaling uit en is geen betaalbewijs. Maak het bedrag zelf over via uw bank met de omschrijving Actie Guido 2027. Hartelijk dank voor uw steun aan dit project!")
+    draw_wrapped("Deze directe bankdonatie is fiscaal aftrekbaar. Bewaar dit formulier samen met uw bankbewijs bij uw administratie.")
 
     pdf.showPage()
     pdf.save()

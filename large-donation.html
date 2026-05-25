@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Formulier voor grote directe donaties aan Noah's Ark Uganda.">
-  <title>Groot bedrag overmaken - Noah's Ark Fundraiser</title>
+  <meta name="description" content="Formulier en bankgegevens voor grote directe donaties aan Noah's Ark Uganda.">
+  <title>Grote donatie registreren - Noah's Ark Fundraiser</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -520,16 +520,16 @@
     <section class="hero">
       <div>
         <p class="kicker">Grote gift / 2027</p>
-        <h1>Direct <em>overmaken</em></h1>
+        <h1>Zelf <em>overmaken</em></h1>
       </div>
-      <p class="tax-note">Donaties via dit formulier worden direct overgemaakt aan Noah's Ark en zijn fiscaal aftrekbaar. Je moet het bedrag daarna nog zelf via je bank overmaken.</p>
+      <p class="tax-note">Dit formulier maakt geen geld over. Het zet uw gegevens klaar voor onze administratie en PDF; de betaling doet u daarna zelf via uw eigen bank-app. Directe bankdonaties zijn fiscaal aftrekbaar.</p>
     </section>
 
     <div class="layout">
       <section class="panel" aria-labelledby="form-heading">
         <div class="panel-head">
-          <p class="kicker">Formulier</p>
-          <h2 id="form-heading">Groot bedrag overmaken</h2>
+          <p class="kicker">Registratieformulier</p>
+          <h2 id="form-heading">Grote donatie voorbereiden</h2>
         </div>
         <form id="large-donation-form">
           <div class="choice-row" aria-label="Type donateur">
@@ -595,23 +595,24 @@
           <div class="field">
             <div class="label-row">
               <label for="description_primary">Omschrijving</label>
-              <button class="field-info" type="button" aria-label="Uitleg over omschrijving" data-tooltip="Deze omschrijving is voor onze administratie: vertel voor welke actie je doneert, of dat je algemeen wilt doneren. In je bank-app moet de betalingsomschrijving wel precies Actie Guido 2027 zijn.">i</button>
+              <button class="field-info" type="button" aria-label="Uitleg over omschrijving" data-tooltip="Deze omschrijving is voor onze administratie: vertel voor welke actie u doneert, of dat u algemeen wilt doneren. In uw bank-app moet de betalingsomschrijving wel precies Actie Guido 2027 zijn.">i</button>
             </div>
-            <textarea id="description_primary" name="description_primary" required placeholder="Vul hier je eigen omschrijving in"></textarea>
+            <textarea id="description_primary" name="description_primary" required placeholder="Vul hier uw eigen omschrijving in"></textarea>
           </div>
-          <p class="payment-warning">Heel belangrijk: zet bij de bankoverschrijving als betalingsomschrijving precies <strong>Actie Guido 2027</strong>.</p>
+          <p class="payment-warning">Heel belangrijk: dit formulier betaalt niet automatisch. Open na het opslaan uw eigen bank-app en zet bij de overschrijving als betalingsomschrijving precies <strong>Actie Guido 2027</strong>.</p>
           <label class="check-field" for="confirmed_transfer">
             <input id="confirmed_transfer" name="confirmed_transfer" type="checkbox" required>
-            <span>Ik bevestig dat ik dit bedrag zelf via mijn bank overmaak naar de rekening van Noah's Ark en daarbij als betalingsomschrijving precies Actie Guido 2027 gebruik. Pas na deze bevestiging telt het bedrag mee.</span>
+            <span>U begrijpt dat dit formulier alleen de donatie registreert en een PDF maakt. U maakt het bedrag daarna zelf over via uw bank naar Noah's Ark met de omschrijving Actie Guido 2027.</span>
           </label>
           <div class="form-actions">
-            <button class="button dark" type="submit">Afronden en PDF maken</button>
+            <button class="button dark" type="submit">Opslaan en PDF maken</button>
             <a class="button" href="index.html#doneer">Annuleren</a>
           </div>
           <p class="form-message" id="form-message" aria-live="polite"></p>
         </form>
         <div class="success-box" id="success-box">
-          <strong>Formulier aangemaakt. Het bedrag telt nu mee in de donatiestand.</strong>
+          <strong>Formulier opgeslagen. Rond de overschrijving nu zelf af in uw bank-app.</strong>
+          <p>Gebruik exact <strong>Actie Guido 2027</strong> als betalingsomschrijving. De PDF is alleen een ingevuld administratieformulier, geen betaalbewijs.</p>
           <div class="form-actions">
             <a class="button dark" id="pdf-link" href="#" target="_blank" rel="noreferrer">PDF openen</a>
             <a class="button" href="index.html">Terug naar site</a>
@@ -626,15 +627,15 @@
         </div>
       </section>
 
-      <aside class="side-card" aria-label="Overmaken">
-        <p class="kicker">Overmaken naar</p>
+      <aside class="side-card" aria-label="Bankgegevens voor handmatig overmaken">
+        <p class="kicker">Handmatig overmaken naar</p>
         <div class="info-line">
           <span class="info-icon" aria-hidden="true">i</span>
-          <span>Dit formulier is vooral voor onze administratie, de PDF en om de donatieteller goed bij te houden. Het voert geen bankbetaling uit.</span>
+          <span>Het formulier registreert alleen uw gegevens. Het opent geen betaalomgeving en voert geen bankbetaling uit.</span>
         </div>
         <div class="transfer-list">
           <div class="transfer-row">
-            <span class="micro-label">Overgemaakt op</span>
+            <span class="micro-label">Formulierdatum</span>
             <strong id="transfer-date">Vandaag</strong>
           </div>
           <div class="transfer-row">
@@ -656,7 +657,7 @@
             <button class="button copy-button" type="button" data-copy-target="transfer-description">Kopieer omschrijving</button>
           </div>
         </div>
-        <p class="muted">Open je eigen bank-app, vul deze gegevens in en rond de overschrijving daar af. Gebruik als omschrijving exact Actie Guido 2027. Na afronden maken we hier een PDF-formulier met jouw ingevulde gegevens.</p>
+        <p class="muted">Na het opslaan van dit formulier opent u zelf uw bank-app, vult u deze gegevens in en rondt u de overschrijving daar af. Gebruik als omschrijving exact Actie Guido 2027. De PDF helpt ons en u om de donatie administratief terug te vinden.</p>
       </aside>
     </div>
   </main>
@@ -755,7 +756,7 @@
       async function handleSubmit(event) {
         event.preventDefault();
         message.className = "form-message";
-        message.textContent = "Formulier afronden...";
+        message.textContent = "Formulier opslaan...";
 
         var amount = Number(form.amount.value);
         if (!amount || amount < 1) {

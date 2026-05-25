@@ -806,7 +806,7 @@
       <h1 id="gate-title">Campagne beheren</h1>
       <p class="muted">Log in om donaties, instellingen en lopende acties bij te werken.</p>
       <div class="field">
-        <label for="admin-name" style="color: var(--ink);">Jouw naam</label>
+        <label for="admin-name" style="color: var(--ink);">Uw naam</label>
         <input id="admin-name" type="text" autocomplete="name" placeholder="Bijv. Janni" required>
       </div>
       <div class="field">
@@ -849,7 +849,7 @@
 
       <div class="collab-strip" aria-live="polite">
         <strong>Live samenwerking</strong>
-        <span>Nieuwe wijzigingen worden met je naam vastgelegd, zodat het team kan zien wie wat heeft aangepast.</span>
+        <span>Nieuwe wijzigingen worden met uw naam vastgelegd, zodat het team kan zien wie wat heeft aangepast.</span>
       </div>
 
       <section class="summary" aria-label="Samenvatting">
@@ -1170,7 +1170,7 @@
         gateMessage.textContent = "";
         var adminName = document.getElementById("admin-name").value.trim();
         if (!adminName) {
-          gateMessage.textContent = "Vul je naam in.";
+          gateMessage.textContent = "Vul uw naam in.";
           return;
         }
 
@@ -1408,7 +1408,7 @@
         if (!others.length) {
           var empty = document.createElement("span");
           empty.className = "presence-chip muted";
-          empty.textContent = "Alleen jij online";
+          empty.textContent = "Alleen u online";
           presenceTray.appendChild(empty);
           return;
         }
@@ -2038,8 +2038,8 @@
           status: "Open",
           tags: ["Nieuw"],
           variant: "",
-          created_by: currentAdminName || "Jij",
-          updated_by: currentAdminName || "Jij"
+          created_by: currentAdminName || "U",
+          updated_by: currentAdminName || "U"
         }, actionsEditor.children.length));
         renumberActionEditors();
       }
