@@ -57,6 +57,8 @@ DEFAULT_ACTIONS = [
         "variant": "",
     },
 ]
+DEFAULT_SPONSORS = []
+SPONSOR_TIERS = {"bronze", "silver", "gold", "platinum"}
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
@@ -189,6 +191,39 @@ def normalize_actions(value):
     return actions or DEFAULT_ACTIONS
 
 
+def normalize_sponsors(value):
+    """Return a compact, safe sponsors list for config/admin use."""
+    if not isinstance(value, list):
+        return DEFAULT_SPONSORS
+
+    sponsors = []
+    for item in value[:40]:
+        if not isinstance(item, dict):
+            continue
+
+        name = str(item.get("name", "")).strip()
+        logo_url = clean_text(item.get("logo_url"), 250000)
+        if not name and not logo_url:
+            continue
+
+        tier = str(item.get("tier", "bronze")).strip().lower()
+        if tier not in SPONSOR_TIERS:
+            tier = "bronze"
+
+        sponsors.append({
+            "id": str(item.get("id", "")).strip()[:80],
+            "name": name or "Nieuwe sponsor",
+            "logo_url": logo_url,
+            "tier": tier,
+            "created_by": clean_text(item.get("created_by"), 120),
+            "created_at": clean_text(item.get("created_at"), 80),
+            "updated_by": clean_text(item.get("updated_by"), 120),
+            "updated_at": clean_text(item.get("updated_at"), 80),
+        })
+
+    return sponsors
+
+
 def iso_now():
     from datetime import datetime, timezone
 
@@ -203,6 +238,14 @@ def action_signature(action):
         "status": action.get("status", ""),
         "tags": action.get("tags", []),
         "variant": action.get("variant", ""),
+    }
+
+
+def sponsor_signature(sponsor):
+    return {
+        "name": sponsor.get("name", ""),
+        "logo_url": sponsor.get("logo_url", ""),
+        "tier": sponsor.get("tier", "bronze"),
     }
 
 
@@ -237,6 +280,27 @@ def describe_action_delta(previous_action, next_action):
         if isinstance(after, list):
             after = ", ".join(after)
         changes.append(describe_value_change(label, before, after))
+    return " | ".join(changes) or "Metadata bijgewerkt."
+
+
+def describe_sponsor_delta(previous_sponsor, next_sponsor):
+    if not previous_sponsor:
+        return "Nieuwe sponsor in tier '" + next_sponsor.get("tier", "bronze") + "'."
+    if not next_sponsor:
+        return "Sponsor is verwijderd."
+
+    labels = {
+        "name": "Naam",
+        "tier": "Tier",
+    }
+    changes = []
+    for key, label in labels.items():
+        before = previous_sponsor.get(key, "")
+        after = next_sponsor.get(key, "")
+        if before != after:
+            changes.append(describe_value_change(label, before, after))
+    if previous_sponsor.get("logo_url", "") != next_sponsor.get("logo_url", ""):
+        changes.append("Logo: bijgewerkt.")
     return " | ".join(changes) or "Metadata bijgewerkt."
 
 
@@ -293,6 +357,63 @@ def stamp_action_metadata(previous_actions, incoming_actions, actor):
         title = previous_action.get("title", "Nieuwe actie")
         if title and title not in [action.get("title") for action in stamped]:
             events.append(("actie verwijderd", title, describe_action_delta(previous_action, None)))
+
+    return stamped, events
+
+
+def stamp_sponsor_metadata(previous_sponsors, incoming_sponsors, actor):
+    previous = normalize_sponsors(previous_sponsors)
+    incoming = normalize_sponsors(incoming_sponsors)
+    previous_by_id = {sponsor.get("id"): sponsor for sponsor in previous if sponsor.get("id")}
+    used_previous_ids = set()
+    used_previous_indexes = set()
+    timestamp = iso_now()
+    stamped = []
+    events = []
+
+    for index, sponsor in enumerate(incoming):
+        previous_sponsor = None
+        sponsor_id = sponsor.get("id")
+        if sponsor_id and sponsor_id in previous_by_id:
+            previous_sponsor = previous_by_id[sponsor_id]
+            used_previous_ids.add(sponsor_id)
+        elif index < len(previous) and index not in used_previous_indexes:
+            previous_sponsor = previous[index]
+            used_previous_indexes.add(index)
+
+        if previous_sponsor:
+            sponsor["id"] = previous_sponsor.get("id") or sponsor_id or str(uuid.uuid4())
+            sponsor["created_by"] = previous_sponsor.get("created_by") or actor
+            sponsor["created_at"] = previous_sponsor.get("created_at") or timestamp
+            if sponsor_signature(sponsor) != sponsor_signature(previous_sponsor):
+                sponsor["updated_by"] = actor
+                sponsor["updated_at"] = timestamp
+                events.append(("sponsor bewerkt", sponsor.get("name", "Nieuwe sponsor"), describe_sponsor_delta(previous_sponsor, sponsor)))
+            else:
+                sponsor["updated_by"] = previous_sponsor.get("updated_by") or previous_sponsor.get("created_by") or actor
+                sponsor["updated_at"] = previous_sponsor.get("updated_at") or previous_sponsor.get("created_at") or timestamp
+        else:
+            sponsor["id"] = sponsor_id or str(uuid.uuid4())
+            sponsor["created_by"] = actor
+            sponsor["created_at"] = timestamp
+            sponsor["updated_by"] = actor
+            sponsor["updated_at"] = timestamp
+            events.append(("sponsor toegevoegd", sponsor.get("name", "Nieuwe sponsor"), describe_sponsor_delta(None, sponsor)))
+
+        stamped.append(sponsor)
+
+    incoming_ids = {sponsor.get("id") for sponsor in stamped if sponsor.get("id")}
+    for previous_index, previous_sponsor in enumerate(previous):
+        if previous_index in used_previous_indexes:
+            continue
+        previous_id = previous_sponsor.get("id")
+        if previous_id and previous_id in incoming_ids:
+            continue
+        if previous_id and previous_id in used_previous_ids:
+            continue
+        name = previous_sponsor.get("name", "Nieuwe sponsor")
+        if name and name not in [sponsor.get("name") for sponsor in stamped]:
+            events.append(("sponsor verwijderd", name, describe_sponsor_delta(previous_sponsor, None)))
 
     return stamped, events
 
@@ -498,6 +619,7 @@ def config_js():
         "TIKKIE_URL": get_setting("TIKKIE_URL", "[Tikkie link invullen]"),
         "LARGE_DONATIONS_ENABLED": setting_bool(get_setting("LARGE_DONATIONS_ENABLED", "true"), True),
         "ACTIONS": normalize_actions(get_setting("ACTIONS", DEFAULT_ACTIONS)),
+        "SPONSORS": normalize_sponsors(get_setting("SPONSORS", DEFAULT_SPONSORS)),
     }
     body = "window.NAF_CONFIG = " + json.dumps(config, ensure_ascii=True) + ";\n"
     return Response(body, mimetype="application/javascript")
@@ -661,6 +783,7 @@ def get_settings():
         "TIKKIE_URL": settings.get("TIKKIE_URL", os.environ.get("TIKKIE_URL", "[Tikkie link invullen]")),
         "LARGE_DONATIONS_ENABLED": setting_bool(settings.get("LARGE_DONATIONS_ENABLED", os.environ.get("LARGE_DONATIONS_ENABLED", "true")), True),
         "ACTIONS": normalize_actions(settings.get("ACTIONS", DEFAULT_ACTIONS)),
+        "SPONSORS": normalize_sponsors(settings.get("SPONSORS", DEFAULT_SPONSORS)),
     })
 
 
@@ -679,10 +802,16 @@ def update_settings():
         "IBAN_NAME": settings.get("IBAN_NAME", os.environ.get("IBAN_NAME", "")),
         "LARGE_DONATIONS_ENABLED": setting_bool(settings.get("LARGE_DONATIONS_ENABLED", os.environ.get("LARGE_DONATIONS_ENABLED", "true")), True),
         "ACTIONS": normalize_actions(settings.get("ACTIONS", DEFAULT_ACTIONS)),
+        "SPONSORS": normalize_sponsors(settings.get("SPONSORS", DEFAULT_SPONSORS)),
     }
     incoming_actions, action_events = stamp_action_metadata(
         previous_settings["ACTIONS"],
         payload.get("ACTIONS", settings.get("ACTIONS", DEFAULT_ACTIONS)),
+        current_admin_name(),
+    )
+    incoming_sponsors, sponsor_events = stamp_sponsor_metadata(
+        previous_settings["SPONSORS"],
+        payload.get("SPONSORS", settings.get("SPONSORS", DEFAULT_SPONSORS)),
         current_admin_name(),
     )
 
@@ -693,6 +822,7 @@ def update_settings():
         "TIKKIE_URL": payload.get("TIKKIE_URL", settings.get("TIKKIE_URL", "")),
         "LARGE_DONATIONS_ENABLED": "true" if setting_bool(payload.get("LARGE_DONATIONS_ENABLED", settings.get("LARGE_DONATIONS_ENABLED", "true")), True) else "false",
         "ACTIONS": incoming_actions,
+        "SPONSORS": incoming_sponsors,
     })
     
     if save_settings(settings):
@@ -717,6 +847,9 @@ def update_settings():
         if previous_settings["ACTIONS"] != settings.get("ACTIONS", []) and not action_events:
             changed.append("lopende acties")
             detail_lines.append("Lopende acties zijn bijgewerkt.")
+        if previous_settings["SPONSORS"] != settings.get("SPONSORS", []) and not sponsor_events:
+            changed.append("sponsors")
+            detail_lines.append("Sponsors zijn bijgewerkt.")
         if changed:
             log_admin_change(
                 "bijgewerkt",
@@ -734,6 +867,17 @@ def update_settings():
                 "action",
                 details=current_admin_name() + " " + verb + " actie '" + title + "'. " + delta,
             )
+        for action, title, delta in sponsor_events:
+            verb = {
+                "sponsor toegevoegd": "voegde toe",
+                "sponsor bewerkt": "bewerkte",
+                "sponsor verwijderd": "verwijderde",
+            }.get(action, "wijzigde")
+            log_admin_change(
+                action,
+                "sponsor",
+                details=current_admin_name() + " " + verb + " sponsor '" + title + "'. " + delta,
+            )
         return jsonify({
             "ok": True,
             "settings": {
@@ -742,6 +886,7 @@ def update_settings():
                 "IBAN_NAME": settings.get("IBAN_NAME", os.environ.get("IBAN_NAME", "")),
                 "LARGE_DONATIONS_ENABLED": setting_bool(settings.get("LARGE_DONATIONS_ENABLED", "true"), True),
                 "ACTIONS": normalize_actions(settings.get("ACTIONS", DEFAULT_ACTIONS)),
+                "SPONSORS": normalize_sponsors(settings.get("SPONSORS", DEFAULT_SPONSORS)),
             },
         })
     else:

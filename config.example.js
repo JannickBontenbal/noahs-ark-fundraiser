@@ -27,5 +27,17 @@ window.NAF_CONFIG = {
       tags: ["Binnenkort", "Samen"],
       variant: "coral"
     }
+  ],
+  SPONSORS: [
+    {
+      name: "Voorbeeldbedrijf",
+      logo_url: "images/sponsor-logo.png",
+      tier: "platinum"
+    },
+    {
+      name: "Lokale sponsor",
+      logo_url: "",
+      tier: "bronze"
+    }
   ]
 };

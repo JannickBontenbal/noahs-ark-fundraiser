@@ -743,6 +743,37 @@
       text-transform: uppercase;
     }
 
+    .sponsor-logo-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 0.36fr);
+      gap: 12px;
+      align-items: end;
+    }
+
+    .sponsor-logo-preview {
+      display: grid;
+      place-items: center;
+      min-height: 118px;
+      padding: 14px;
+      border: 1px solid rgba(8, 8, 6, 0.16);
+      border-radius: 8px;
+      background: rgba(8, 8, 6, 0.045);
+      color: rgba(8, 8, 6, 0.62);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .sponsor-logo-preview img {
+      width: auto;
+      max-width: 100%;
+      max-height: 92px;
+      object-fit: contain;
+    }
+
     .form-actions,
     .gate-actions {
       display: flex;
@@ -784,7 +815,8 @@
       }
 
       .summary,
-      .field-row {
+      .field-row,
+      .sponsor-logo-tools {
         grid-template-columns: 1fr;
       }
 
@@ -1054,6 +1086,25 @@
             <p class="message" id="actions-message" aria-live="polite"></p>
           </div>
         </section>
+
+        <section class="panel light" aria-labelledby="sponsors-admin-heading" data-presence-section="Sponsors">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">Publieke site</p>
+              <h2 id="sponsors-admin-heading">Sponsors</h2>
+            </div>
+            <button class="button dark" type="button" id="add-sponsor-button">Sponsor toevoegen</button>
+          </div>
+          <div class="panel-body">
+            <form id="sponsors-form" class="form-grid">
+              <div class="actions-editor sponsors-editor" id="sponsors-editor"></div>
+              <div class="form-actions">
+                <button class="button dark" type="submit">Sponsors opslaan</button>
+              </div>
+            </form>
+            <p class="message" id="sponsors-message" aria-live="polite"></p>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -1088,20 +1139,24 @@
       var formMessage = document.getElementById("form-message");
       var settingsMessage = document.getElementById("settings-message");
       var actionsMessage = document.getElementById("actions-message");
+      var sponsorsMessage = document.getElementById("sponsors-message");
       var largeFormsMessage = document.getElementById("large-forms-message");
       var contactMessage = document.getElementById("contact-message");
       var donationsBody = document.getElementById("donations-body");
       var largeFormsBody = document.getElementById("large-forms-body");
       var contactBody = document.getElementById("contact-body");
       var actionsEditor = document.getElementById("actions-editor");
+      var sponsorsEditor = document.getElementById("sponsors-editor");
       var activeUser = document.getElementById("active-user");
       var presenceTray = document.getElementById("presence-tray");
+      var maxSponsorLogoBytes = 1500000;
       var settingsState = {
         GOAL_EUR: goal,
         IBAN: config.IBAN || "",
         IBAN_NAME: config.IBAN_NAME || "",
         LARGE_DONATIONS_ENABLED: boolSetting(config.LARGE_DONATIONS_ENABLED, true),
-        ACTIONS: normalizeActions(config.ACTIONS)
+        ACTIONS: normalizeActions(config.ACTIONS),
+        SPONSORS: normalizeSponsors(config.SPONSORS)
       };
       var currentDonations = [];
       var currentLargeForms = [];
@@ -1113,6 +1168,8 @@
       document.getElementById("settings-form").addEventListener("submit", handleSettingsSave);
       document.getElementById("actions-form").addEventListener("submit", handleActionsSave);
       document.getElementById("add-action-button").addEventListener("click", addAction);
+      document.getElementById("sponsors-form").addEventListener("submit", handleSponsorsSave);
+      document.getElementById("add-sponsor-button").addEventListener("click", addSponsor);
       document.getElementById("refresh-button").addEventListener("click", refreshAll);
       document.getElementById("logout-button").addEventListener("click", handleLogout);
       document.addEventListener("focusin", updatePresenceSectionFromEvent);
@@ -1481,7 +1538,8 @@
             IBAN: config.IBAN || "",
             IBAN_NAME: config.IBAN_NAME || "",
             LARGE_DONATIONS_ENABLED: boolSetting(config.LARGE_DONATIONS_ENABLED, true),
-            ACTIONS: normalizeActions(config.ACTIONS)
+            ACTIONS: normalizeActions(config.ACTIONS),
+            SPONSORS: normalizeSponsors(config.SPONSORS)
           };
           goal = settingsState.GOAL_EUR;
           document.getElementById("summary-goal").textContent = currencyFormat.format(goal);
@@ -1490,6 +1548,7 @@
           document.getElementById("iban_name").value = settingsState.IBAN_NAME;
           document.getElementById("large_donations_enabled").checked = settingsState.LARGE_DONATIONS_ENABLED;
           renderActionsEditor(settingsState.ACTIONS);
+          renderSponsorsEditor(settingsState.SPONSORS);
           settingsMessage.className = "message";
           settingsMessage.textContent = "Lokale previewmodus: wijzigingen gelden in deze browser.";
           return;
@@ -1509,7 +1568,8 @@
             IBAN: body.IBAN || "",
             IBAN_NAME: body.IBAN_NAME || "",
             LARGE_DONATIONS_ENABLED: boolSetting(body.LARGE_DONATIONS_ENABLED, true),
-            ACTIONS: normalizeActions(body.ACTIONS)
+            ACTIONS: normalizeActions(body.ACTIONS),
+            SPONSORS: normalizeSponsors(body.SPONSORS)
           };
           goal = settingsState.GOAL_EUR;
           document.getElementById("summary-goal").textContent = currencyFormat.format(goal);
@@ -1518,6 +1578,7 @@
           document.getElementById("iban_name").value = settingsState.IBAN_NAME;
           document.getElementById("large_donations_enabled").checked = settingsState.LARGE_DONATIONS_ENABLED;
           renderActionsEditor(settingsState.ACTIONS);
+          renderSponsorsEditor(settingsState.SPONSORS);
         } catch (error) {
           handleAuthError(error);
           settingsMessage.className = "message error";
@@ -2118,6 +2179,203 @@
         }
       }
 
+      function renderSponsorsEditor(sponsors) {
+        sponsorsEditor.innerHTML = "";
+        normalizeSponsors(sponsors).forEach(function (sponsor, index) {
+          sponsorsEditor.appendChild(createSponsorEditor(sponsor, index));
+        });
+      }
+
+      function createSponsorEditor(sponsor, index) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "action-editor sponsor-editor";
+        wrapper.dataset.index = String(index);
+        wrapper.dataset.sponsorId = sponsor.id || "";
+        wrapper.dataset.createdBy = sponsor.created_by || "";
+        wrapper.dataset.createdAt = sponsor.created_at || "";
+        wrapper.dataset.updatedBy = sponsor.updated_by || "";
+        wrapper.dataset.updatedAt = sponsor.updated_at || "";
+
+        wrapper.innerHTML =
+          '<div class="action-editor-head">' +
+            '<div class="action-editor-identity">' +
+              '<span class="action-editor-number">' + String(index + 1).padStart(2, "0") + '</span>' +
+              '<div class="action-meta" data-sponsor-meta></div>' +
+            '</div>' +
+            '<button class="button danger" type="button" data-remove-sponsor>Verwijder sponsor</button>' +
+          '</div>' +
+          '<div class="field-row">' +
+            '<div class="field">' +
+              '<label>Naam</label>' +
+              '<input name="sponsor_name" type="text" required>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label>Tier</label>' +
+              '<select name="sponsor_tier">' +
+                '<option value="bronze">Brons</option>' +
+                '<option value="silver">Zilver</option>' +
+                '<option value="gold">Goud</option>' +
+                '<option value="platinum">Platina</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sponsor-logo-tools">' +
+            '<div class="field">' +
+              '<label>Logo URL of pad</label>' +
+              '<input name="sponsor_logo_url" type="text" placeholder="images/sponsor-logo.png">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label>Logo uploaden</label>' +
+              '<input name="sponsor_logo_file" type="file" accept="image/*">' +
+            '</div>' +
+          '</div>' +
+          '<div class="sponsor-logo-preview" data-sponsor-preview>Geen logo</div>';
+
+        wrapper.querySelector("[name='sponsor_name']").value = sponsor.name || "";
+        wrapper.querySelector("[name='sponsor_logo_url']").value = sponsor.logo_url || "";
+        wrapper.querySelector("[name='sponsor_tier']").value = sponsor.tier || "bronze";
+        renderSponsorMeta(wrapper, sponsor);
+        updateSponsorPreview(wrapper);
+
+        wrapper.querySelector("[data-remove-sponsor]").addEventListener("click", function () {
+          wrapper.remove();
+          renumberSponsorEditors();
+        });
+        wrapper.querySelector("[name='sponsor_logo_url']").addEventListener("input", function () {
+          updateSponsorPreview(wrapper);
+        });
+        wrapper.querySelector("[name='sponsor_name']").addEventListener("input", function () {
+          updateSponsorPreview(wrapper);
+        });
+        wrapper.querySelector("[name='sponsor_logo_file']").addEventListener("change", function (event) {
+          readSponsorLogoFile(event.currentTarget.files && event.currentTarget.files[0], wrapper);
+        });
+
+        return wrapper;
+      }
+
+      function addSponsor() {
+        sponsorsEditor.appendChild(createSponsorEditor({
+          name: "Nieuwe sponsor",
+          logo_url: "",
+          tier: "bronze",
+          created_by: currentAdminName || "U",
+          updated_by: currentAdminName || "U"
+        }, sponsorsEditor.children.length));
+        renumberSponsorEditors();
+      }
+
+      function renderSponsorMeta(wrapper, sponsor) {
+        var meta = wrapper.querySelector("[data-sponsor-meta]");
+        var createdBy = sponsor.created_by || currentAdminName || "Nog niet opgeslagen";
+        var updatedBy = sponsor.updated_by || "";
+        var createdAt = sponsor.created_at ? " - " + formatDate(sponsor.created_at) : "";
+        var updatedAt = sponsor.updated_at ? " - " + formatDate(sponsor.updated_at) : "";
+        var lines = ["Toegevoegd door " + createdBy + createdAt];
+        if (updatedBy && updatedBy !== createdBy) {
+          lines.push("Bewerkt door " + updatedBy + updatedAt);
+        } else if (updatedBy) {
+          lines.push("Laatst bewerkt door " + updatedBy + updatedAt);
+        }
+        meta.innerHTML = "";
+        lines.forEach(function (line) {
+          var span = document.createElement("span");
+          span.textContent = line;
+          meta.appendChild(span);
+        });
+      }
+
+      function updateSponsorPreview(wrapper) {
+        var preview = wrapper.querySelector("[data-sponsor-preview]");
+        var logoUrl = wrapper.querySelector("[name='sponsor_logo_url']").value.trim();
+        var name = wrapper.querySelector("[name='sponsor_name']").value.trim();
+        preview.innerHTML = "";
+        if (logoUrl) {
+          var image = document.createElement("img");
+          image.src = logoUrl;
+          image.alt = name ? name + " logo" : "Sponsorlogo";
+          image.addEventListener("error", function () {
+            preview.textContent = "Logo niet geladen";
+          });
+          preview.appendChild(image);
+          return;
+        }
+        preview.textContent = name ? sponsorInitials(name) : "Geen logo";
+      }
+
+      function readSponsorLogoFile(file, wrapper) {
+        if (!file) {
+          return;
+        }
+        if (file.size > maxSponsorLogoBytes) {
+          sponsorsMessage.className = "message error";
+          sponsorsMessage.textContent = "Kies een logo kleiner dan 1,5 MB.";
+          return;
+        }
+
+        var reader = new FileReader();
+        reader.addEventListener("load", function () {
+          wrapper.querySelector("[name='sponsor_logo_url']").value = String(reader.result || "");
+          updateSponsorPreview(wrapper);
+          sponsorsMessage.className = "message";
+          sponsorsMessage.textContent = "Logo klaar om op te slaan.";
+        });
+        reader.addEventListener("error", function () {
+          sponsorsMessage.className = "message error";
+          sponsorsMessage.textContent = "Logo kon niet worden gelezen.";
+        });
+        reader.readAsDataURL(file);
+      }
+
+      function renumberSponsorEditors() {
+        Array.prototype.slice.call(sponsorsEditor.children).forEach(function (editor, index) {
+          editor.dataset.index = String(index);
+          editor.querySelector(".action-editor-number").textContent = String(index + 1).padStart(2, "0");
+        });
+      }
+
+      function collectSponsors() {
+        return Array.prototype.slice.call(sponsorsEditor.children).map(function (editor) {
+          return {
+            id: editor.dataset.sponsorId || "",
+            name: editor.querySelector("[name='sponsor_name']").value.trim(),
+            logo_url: editor.querySelector("[name='sponsor_logo_url']").value.trim(),
+            tier: editor.querySelector("[name='sponsor_tier']").value,
+            created_by: editor.dataset.createdBy || "",
+            created_at: editor.dataset.createdAt || "",
+            updated_by: editor.dataset.updatedBy || "",
+            updated_at: editor.dataset.updatedAt || ""
+          };
+        }).filter(function (sponsor) {
+          return sponsor.name || sponsor.logo_url;
+        });
+      }
+
+      async function handleSponsorsSave(event) {
+        event.preventDefault();
+        sponsorsMessage.className = "message";
+        sponsorsMessage.textContent = "Sponsors opslaan...";
+        syncSettingsStateFromForms();
+        var submitButton = event.currentTarget.querySelector("button[type='submit']");
+        var originalButtonText = submitButton.textContent;
+
+        try {
+          submitButton.disabled = true;
+          submitButton.textContent = "Opslaan...";
+          await nextFrame();
+          await saveSettings(settingsState);
+          renderSponsorsEditor(settingsState.SPONSORS);
+          sponsorsMessage.textContent = "Sponsors opgeslagen. De publieke site gebruikt deze lijst nu.";
+        } catch (error) {
+          handleAuthError(error);
+          sponsorsMessage.className = "message error";
+          sponsorsMessage.textContent = error.message || "Sponsors opslaan is mislukt.";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
+        }
+      }
+
       async function saveSettings(nextSettings) {
         saveLocalSettings(nextSettings);
         if (localPreview) {
@@ -2134,7 +2392,8 @@
             IBAN: nextSettings.IBAN || "",
             IBAN_NAME: nextSettings.IBAN_NAME || "",
             LARGE_DONATIONS_ENABLED: boolSetting(nextSettings.LARGE_DONATIONS_ENABLED, true),
-            ACTIONS: normalizeActions(nextSettings.ACTIONS)
+            ACTIONS: normalizeActions(nextSettings.ACTIONS),
+            SPONSORS: normalizeSponsors(nextSettings.SPONSORS)
           })
         });
 
@@ -2148,7 +2407,8 @@
             IBAN: body.settings.IBAN || "",
             IBAN_NAME: body.settings.IBAN_NAME || "",
             LARGE_DONATIONS_ENABLED: boolSetting(body.settings.LARGE_DONATIONS_ENABLED, true),
-            ACTIONS: normalizeActions(body.settings.ACTIONS)
+            ACTIONS: normalizeActions(body.settings.ACTIONS),
+            SPONSORS: normalizeSponsors(body.settings.SPONSORS)
           };
           goal = settingsState.GOAL_EUR;
         }
@@ -2169,7 +2429,8 @@
             IBAN: nextSettings.IBAN || "",
             IBAN_NAME: nextSettings.IBAN_NAME || "",
             LARGE_DONATIONS_ENABLED: boolSetting(nextSettings.LARGE_DONATIONS_ENABLED, true),
-            ACTIONS: normalizeActions(nextSettings.ACTIONS)
+            ACTIONS: normalizeActions(nextSettings.ACTIONS),
+            SPONSORS: normalizeSponsors(nextSettings.SPONSORS)
           }));
         } catch (error) {
           console.error("Local preview save failed", error);
@@ -2182,6 +2443,7 @@
         settingsState.IBAN_NAME = document.getElementById("iban_name").value.trim();
         settingsState.LARGE_DONATIONS_ENABLED = document.getElementById("large_donations_enabled").checked;
         settingsState.ACTIONS = normalizeActions(collectActions());
+        settingsState.SPONSORS = normalizeSponsors(collectSponsors());
       }
 
       function normalizeActions(value) {
@@ -2219,6 +2481,44 @@
         });
 
         return actions.length ? actions : fallback;
+      }
+
+      function normalizeSponsors(value) {
+        if (!Array.isArray(value)) {
+          return [];
+        }
+
+        return value.map(function (sponsor) {
+          var tier = String(sponsor.tier || "bronze").toLowerCase();
+          var name = String(sponsor.name || "").trim();
+          var logoUrl = String(sponsor.logo_url || "").trim();
+          if (!["bronze", "silver", "gold", "platinum"].includes(tier)) {
+            tier = "bronze";
+          }
+          return {
+            name: name || "Nieuwe sponsor",
+            logo_url: logoUrl,
+            tier: tier,
+            id: String(sponsor.id || "").trim(),
+            created_by: String(sponsor.created_by || "").trim(),
+            created_at: String(sponsor.created_at || "").trim(),
+            updated_by: String(sponsor.updated_by || "").trim(),
+            updated_at: String(sponsor.updated_at || "").trim(),
+            is_empty: !name && !logoUrl
+          };
+        }).filter(function (sponsor) {
+          return !sponsor.is_empty;
+        }).map(function (sponsor) {
+          delete sponsor.is_empty;
+          return sponsor;
+        });
+      }
+
+      function sponsorInitials(name) {
+        var parts = String(name || "Sponsor").trim().split(/\s+/).filter(Boolean);
+        return parts.slice(0, 2).map(function (part) {
+          return part.charAt(0);
+        }).join("").toUpperCase() || "S";
       }
 
       function handleAuthError(error) {

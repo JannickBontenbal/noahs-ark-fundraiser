@@ -17,6 +17,7 @@ De website laat zien hoeveel er al is opgehaald, welke acties lopen en hoe mense
 - Duidelijke instructies dat grote overschrijvingen de omschrijving `Actie Guido 2027` moeten gebruiken.
 - Een Noah's Ark-galerij met beelden van het werk in Uganda.
 - Een sectie met lopende acties, zoals sponsoracties en schoolinitiatieven.
+- Een sponsorsectie met brons, zilver, goud en platina tiers.
 - Een mobiel menu en mobiele waarschuwing dat de ervaring het beste werkt op desktop.
 
 ## Admin Functies
@@ -26,6 +27,7 @@ Het adminpaneel helpt het team de campagne netjes bij te houden:
 - Donaties handmatig toevoegen of verwijderen.
 - Het donatiedoel en campagnegegevens aanpassen.
 - Lopende acties beheren.
+- Sponsors beheren met naam, logo en tier.
 - Grote-donatieformulieren bekijken, downloaden als PDF en verwijderen.
 - Inloggen met naam en wachtwoord, zodat wijzigingen aan de juiste persoon gekoppeld worden.
 - Een read-only changelog waarin zichtbaar is wie wat heeft toegevoegd, aangepast of verwijderd.

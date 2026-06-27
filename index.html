@@ -1288,6 +1288,257 @@
       text-transform: uppercase;
     }
 
+    .sponsors-section {
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(119, 231, 255, 0.12), transparent 36%),
+        linear-gradient(315deg, rgba(217, 255, 63, 0.12), transparent 42%),
+        var(--background);
+    }
+
+    .sponsors-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(260px, 0.34fr);
+      gap: clamp(24px, 5vw, 70px);
+      align-items: end;
+      margin-bottom: clamp(30px, 5vw, 58px);
+    }
+
+    .sponsors-note {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: clamp(18px, 1.6vw, 24px);
+      font-weight: 650;
+      line-height: 1.34;
+    }
+
+    .sponsors-showcase {
+      position: relative;
+      min-height: 220px;
+    }
+
+    .sponsors-track {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .sponsors-showcase.is-carousel {
+      overflow: hidden;
+      padding: 4px 0 18px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .sponsors-showcase.is-carousel .sponsors-track {
+      display: flex;
+      width: max-content;
+      animation: sponsor-marquee 38s linear infinite;
+    }
+
+    .sponsors-showcase.is-carousel:hover .sponsors-track,
+    .sponsors-showcase.is-carousel:focus-within .sponsors-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes sponsor-marquee {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .sponsor-card {
+      position: relative;
+      grid-column: span 3;
+      min-height: 210px;
+      display: grid;
+      grid-template-rows: auto minmax(92px, 1fr) auto;
+      gap: 16px;
+      padding: clamp(16px, 2.2vw, 24px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255, 248, 232, 0.07);
+    }
+
+    .sponsors-showcase.is-carousel .sponsor-card {
+      width: clamp(230px, 24vw, 340px);
+      flex: 0 0 auto;
+    }
+
+    .sponsor-card::before {
+      content: attr(data-tier);
+      position: absolute;
+      right: -0.05em;
+      bottom: -0.18em;
+      color: rgba(255, 248, 232, 0.055);
+      font-family: var(--body);
+      font-size: clamp(64px, 9vw, 140px);
+      font-weight: 900;
+      line-height: 0.82;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .sponsor-card.tier-platinum {
+      grid-column: span 6;
+      min-height: 300px;
+      border-color: var(--sky);
+      background: var(--surface-strong);
+      color: var(--ink);
+      box-shadow: 12px 12px 0 var(--sky);
+    }
+
+    .sponsor-card.tier-gold {
+      grid-column: span 4;
+      min-height: 260px;
+      border-color: var(--accent);
+      background: rgba(217, 255, 63, 0.16);
+    }
+
+    .sponsor-card.tier-silver {
+      grid-column: span 3;
+      min-height: 230px;
+      border-color: rgba(255, 248, 232, 0.42);
+      background: rgba(255, 248, 232, 0.1);
+    }
+
+    .sponsor-card.tier-bronze {
+      border-color: rgba(255, 90, 61, 0.44);
+      background: rgba(255, 90, 61, 0.12);
+    }
+
+    .sponsor-card.tier-platinum::before {
+      color: rgba(8, 8, 6, 0.08);
+    }
+
+    .sponsor-tier {
+      position: relative;
+      z-index: 1;
+      width: fit-content;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 9px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .sponsor-card.tier-platinum .sponsor-tier {
+      color: #005b6b;
+    }
+
+    .sponsor-logo-box {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      min-height: 100px;
+      padding: 14px;
+      border: 1px solid currentColor;
+      border-color: rgba(255, 248, 232, 0.18);
+      border-radius: 6px;
+      background: rgba(8, 8, 6, 0.28);
+    }
+
+    .sponsor-card.tier-platinum .sponsor-logo-box {
+      min-height: 154px;
+      border-color: rgba(8, 8, 6, 0.16);
+      background: #fffaf0;
+    }
+
+    .sponsor-card.tier-gold .sponsor-logo-box {
+      min-height: 132px;
+    }
+
+    .sponsor-card.tier-silver .sponsor-logo-box {
+      min-height: 112px;
+    }
+
+    .sponsor-logo-box img {
+      width: auto;
+      max-width: min(100%, 360px);
+      max-height: 76px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(8, 8, 6, 0.16));
+    }
+
+    .sponsor-card.tier-platinum .sponsor-logo-box img {
+      max-height: 132px;
+    }
+
+    .sponsor-card.tier-gold .sponsor-logo-box img {
+      max-height: 108px;
+    }
+
+    .sponsor-card.tier-silver .sponsor-logo-box img {
+      max-height: 88px;
+    }
+
+    .sponsor-logo-mark {
+      display: grid;
+      place-items: center;
+      width: 82px;
+      aspect-ratio: 1;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      color: var(--accent);
+      font-family: var(--body);
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .sponsor-card.tier-platinum .sponsor-logo-mark {
+      width: 118px;
+      color: var(--coral);
+      font-size: 42px;
+    }
+
+    .sponsor-name {
+      position: relative;
+      z-index: 1;
+      color: inherit;
+      font-size: clamp(20px, 2.2vw, 32px);
+      overflow-wrap: anywhere;
+    }
+
+    .sponsor-card.tier-platinum .sponsor-name {
+      font-size: clamp(30px, 4vw, 54px);
+    }
+
+    .sponsor-card.tier-gold .sponsor-name {
+      font-size: clamp(24px, 3vw, 40px);
+    }
+
+    .sponsors-empty {
+      display: none;
+      margin: 0;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 248, 232, 0.07);
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .sponsors-showcase.is-empty .sponsors-empty {
+      display: block;
+    }
+
     .donate-band {
       position: relative;
       padding: clamp(58px, 9vw, 110px) clamp(18px, 3.3vw, 46px);
@@ -1695,6 +1946,7 @@
       .noah-layout,
       .mission-layout,
       .actions-head,
+      .sponsors-head,
       .donate-inner {
         grid-template-columns: 1fr;
       }
@@ -1913,6 +2165,31 @@
         border-radius: 8px;
       }
 
+      .sponsors-track {
+        grid-template-columns: 1fr;
+      }
+
+      .sponsor-card,
+      .sponsor-card.tier-platinum,
+      .sponsor-card.tier-gold,
+      .sponsor-card.tier-silver,
+      .sponsor-card.tier-bronze {
+        grid-column: auto;
+        min-height: 220px;
+        padding: 22px;
+        border-radius: 8px;
+        box-shadow: none;
+      }
+
+      .sponsors-showcase.is-carousel .sponsor-card {
+        width: min(78vw, 330px);
+      }
+
+      .sponsor-card.tier-platinum .sponsor-name,
+      .sponsor-card.tier-gold .sponsor-name {
+        font-size: clamp(26px, 9vw, 42px);
+      }
+
       .donate-band {
         padding: 58px 14px;
       }
@@ -2058,6 +2335,7 @@
       <a class="nav-link" href="#noahs-ark">Noah's Ark</a>
       <a class="nav-link" href="#over-ons">Over ons</a>
       <a class="nav-link" href="#acties">Acties</a>
+      <a class="nav-link" href="#sponsors">Sponsors</a>
       <a class="nav-link" href="#doneer">Doneer</a>
     </div>
     <button class="button primary" type="button" data-open-donate>Geef nu</button>
@@ -2328,10 +2606,27 @@
       </div>
     </section>
 
+    <section class="section sponsors-section" id="sponsors" aria-labelledby="sponsors-heading">
+      <div class="section-inner">
+        <div class="sponsors-head">
+          <div>
+            <p class="section-kicker">04 / Grote sponsors</p>
+            <h2 id="sponsors-heading">Partners die deze reis groter maken.</h2>
+          </div>
+          <p class="sponsors-note">Van brons tot platina: hoe groter de steun, hoe prominenter het logo op deze plek staat.</p>
+        </div>
+
+        <div class="sponsors-showcase is-empty" id="sponsors-showcase" aria-label="Sponsors">
+          <div class="sponsors-track" id="sponsors-list"></div>
+          <p class="sponsors-empty" id="sponsors-empty">Sponsors verschijnen hier binnenkort.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="donate-band" id="doneer" aria-labelledby="donate-heading">
       <div class="donate-inner">
         <div>
-          <p class="micro-label">04 / Doneer</p>
+          <p class="micro-label">05 / Doneer</p>
           <h2 id="donate-heading">Help ons &euro;10.000 ophalen</h2>
           <p>Doneer via GoFundMe. Elk bedrag helpt om opvang, onderwijs en zorg dichterbij te brengen.</p>
         </div>
@@ -2428,6 +2723,7 @@
       bindDonateModal();
       bindNoahCarousel();
       renderFundraisingActions();
+      renderSponsors();
       loadDonationStats();
       window.setInterval(loadDonationStats, 60000);
       runAnimations();
@@ -2841,6 +3137,127 @@
         });
       }
 
+      function renderSponsors() {
+        var showcase = document.getElementById("sponsors-showcase");
+        var list = document.getElementById("sponsors-list");
+        if (!showcase || !list) {
+          return;
+        }
+
+        var sponsors = normalizeSponsors(config.SPONSORS);
+        list.innerHTML = "";
+        showcase.classList.toggle("is-empty", !sponsors.length);
+        showcase.classList.toggle("is-carousel", sponsors.length > 6);
+        if (!sponsors.length) {
+          return;
+        }
+
+        var sorted = sponsors.slice().sort(function (a, b) {
+          return sponsorTierRank(b.tier) - sponsorTierRank(a.tier) || a.name.localeCompare(b.name);
+        });
+        var renderList = sorted;
+        if (sorted.length > 6) {
+          renderList = sorted.concat(sorted);
+        }
+
+        renderList.forEach(function (sponsor, index) {
+          var card = createSponsorCard(sponsor);
+          if (index >= sorted.length) {
+            card.setAttribute("aria-hidden", "true");
+          }
+          list.appendChild(card);
+        });
+      }
+
+      function normalizeSponsors(value) {
+        if (!Array.isArray(value)) {
+          return [];
+        }
+
+        return value.map(function (sponsor) {
+          var tier = String(sponsor.tier || "bronze").toLowerCase();
+          if (!["bronze", "silver", "gold", "platinum"].includes(tier)) {
+            tier = "bronze";
+          }
+          return {
+            name: String(sponsor.name || "").trim(),
+            logo_url: String(sponsor.logo_url || "").trim(),
+            tier: tier
+          };
+        }).filter(function (sponsor) {
+          return sponsor.name || sponsor.logo_url;
+        });
+      }
+
+      function createSponsorCard(sponsor) {
+        var card = document.createElement("article");
+        var tier = sponsor.tier || "bronze";
+        card.className = "sponsor-card tier-" + tier;
+        card.setAttribute("data-tier", sponsorTierLabel(tier));
+
+        var badge = document.createElement("span");
+        badge.className = "sponsor-tier";
+        badge.textContent = sponsorTierLabel(tier);
+        card.appendChild(badge);
+
+        var logoBox = document.createElement("div");
+        logoBox.className = "sponsor-logo-box";
+        if (sponsor.logo_url) {
+          var image = document.createElement("img");
+          image.src = sponsor.logo_url;
+          image.alt = sponsor.name ? sponsor.name + " logo" : "Sponsorlogo";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.addEventListener("error", function () {
+            image.remove();
+            logoBox.appendChild(createSponsorMark(sponsor.name));
+          });
+          logoBox.appendChild(image);
+        } else {
+          logoBox.appendChild(createSponsorMark(sponsor.name));
+        }
+        card.appendChild(logoBox);
+
+        var title = document.createElement("h3");
+        title.className = "sponsor-name";
+        title.textContent = sponsor.name || "Sponsor";
+        card.appendChild(title);
+
+        return card;
+      }
+
+      function createSponsorMark(name) {
+        var mark = document.createElement("div");
+        mark.className = "sponsor-logo-mark";
+        mark.textContent = sponsorInitials(name);
+        return mark;
+      }
+
+      function sponsorInitials(name) {
+        var parts = String(name || "Sponsor").trim().split(/\s+/).filter(Boolean);
+        return parts.slice(0, 2).map(function (part) {
+          return part.charAt(0);
+        }).join("").toUpperCase() || "S";
+      }
+
+      function sponsorTierRank(tier) {
+        return {
+          bronze: 1,
+          silver: 2,
+          gold: 3,
+          platinum: 4
+        }[tier] || 1;
+      }
+
+      function sponsorTierLabel(tier) {
+        return {
+          bronze: "Brons",
+          silver: "Zilver",
+          gold: "Goud",
+          platinum: "Platina"
+        }[tier] || "Brons";
+      }
+
       function runAnimations() {
         if (reducedMotion || !window.gsap) {
           return;
@@ -2900,7 +3317,7 @@
             });
           }
 
-          gsap.from(section.querySelectorAll("h2, .statement, .section-copy, .pill, .noah-board, .noah-fact, .impact-tile, .action-card, .actions-note, .side-note, .donate-inner > *"), {
+          gsap.from(section.querySelectorAll("h2, .statement, .section-copy, .pill, .noah-board, .noah-fact, .impact-tile, .action-card, .actions-note, .sponsor-card, .sponsors-note, .sponsors-empty, .side-note, .donate-inner > *"), {
             y: 34,
             opacity: 0,
             duration: 0.78,
