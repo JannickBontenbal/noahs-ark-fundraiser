@@ -27,7 +27,7 @@ Het adminpaneel helpt het team de campagne netjes bij te houden:
 - Donaties handmatig toevoegen of verwijderen.
 - Het donatiedoel en campagnegegevens aanpassen.
 - Lopende acties beheren.
-- Sponsors beheren met naam, logo en tier.
+- Sponsors beheren met naam, logo, tier en website.
 - Grote-donatieformulieren bekijken, downloaden als PDF en verwijderen.
 - Inloggen met naam en wachtwoord, zodat wijzigingen aan de juiste persoon gekoppeld worden.
 - Een read-only changelog waarin zichtbaar is wie wat heeft toegevoegd, aangepast of verwijderd.

@@ -2219,6 +2219,10 @@
               '</select>' +
             '</div>' +
           '</div>' +
+          '<div class="field">' +
+            '<label>Website</label>' +
+            '<input name="sponsor_website_url" type="text" placeholder="https://sponsor.nl">' +
+          '</div>' +
           '<div class="sponsor-logo-tools">' +
             '<div class="field">' +
               '<label>Logo URL of pad</label>' +
@@ -2233,6 +2237,7 @@
 
         wrapper.querySelector("[name='sponsor_name']").value = sponsor.name || "";
         wrapper.querySelector("[name='sponsor_logo_url']").value = sponsor.logo_url || "";
+        wrapper.querySelector("[name='sponsor_website_url']").value = sponsor.website_url || "";
         wrapper.querySelector("[name='sponsor_tier']").value = sponsor.tier || "bronze";
         renderSponsorMeta(wrapper, sponsor);
         updateSponsorPreview(wrapper);
@@ -2258,6 +2263,7 @@
         sponsorsEditor.appendChild(createSponsorEditor({
           name: "Nieuwe sponsor",
           logo_url: "",
+          website_url: "",
           tier: "bronze",
           created_by: currentAdminName || "U",
           updated_by: currentAdminName || "U"
@@ -2340,6 +2346,7 @@
             id: editor.dataset.sponsorId || "",
             name: editor.querySelector("[name='sponsor_name']").value.trim(),
             logo_url: editor.querySelector("[name='sponsor_logo_url']").value.trim(),
+            website_url: editor.querySelector("[name='sponsor_website_url']").value.trim(),
             tier: editor.querySelector("[name='sponsor_tier']").value,
             created_by: editor.dataset.createdBy || "",
             created_at: editor.dataset.createdAt || "",
@@ -2347,7 +2354,7 @@
             updated_at: editor.dataset.updatedAt || ""
           };
         }).filter(function (sponsor) {
-          return sponsor.name || sponsor.logo_url;
+          return sponsor.name || sponsor.logo_url || sponsor.website_url;
         });
       }
 
@@ -2492,19 +2499,21 @@
           var tier = String(sponsor.tier || "bronze").toLowerCase();
           var name = String(sponsor.name || "").trim();
           var logoUrl = String(sponsor.logo_url || "").trim();
+          var websiteUrl = normalizeSponsorWebsiteUrl(sponsor.website_url);
           if (!["bronze", "silver", "gold", "platinum"].includes(tier)) {
             tier = "bronze";
           }
           return {
             name: name || "Nieuwe sponsor",
             logo_url: logoUrl,
+            website_url: websiteUrl,
             tier: tier,
             id: String(sponsor.id || "").trim(),
             created_by: String(sponsor.created_by || "").trim(),
             created_at: String(sponsor.created_at || "").trim(),
             updated_by: String(sponsor.updated_by || "").trim(),
             updated_at: String(sponsor.updated_at || "").trim(),
-            is_empty: !name && !logoUrl
+            is_empty: !name && !logoUrl && !websiteUrl
           };
         }).filter(function (sponsor) {
           return !sponsor.is_empty;
@@ -2512,6 +2521,21 @@
           delete sponsor.is_empty;
           return sponsor;
         });
+      }
+
+      function normalizeSponsorWebsiteUrl(value) {
+        var websiteUrl = String(value || "").trim();
+        if (!websiteUrl) {
+          return "";
+        }
+        var lowerUrl = websiteUrl.toLowerCase();
+        if (lowerUrl.indexOf("http://") === 0 || lowerUrl.indexOf("https://") === 0) {
+          return websiteUrl;
+        }
+        if (websiteUrl.indexOf(":") !== -1) {
+          return "";
+        }
+        return "https://" + websiteUrl;
       }
 
       function sponsorInitials(name) {

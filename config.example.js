@@ -32,11 +32,13 @@ window.NAF_CONFIG = {
     {
       name: "Voorbeeldbedrijf",
       logo_url: "images/sponsor-logo.png",
+      website_url: "https://voorbeeldbedrijf.nl",
       tier: "platinum"
     },
     {
       name: "Lokale sponsor",
       logo_url: "",
+      website_url: "https://lokalesponsor.nl",
       tier: "bronze"
     }
   ]

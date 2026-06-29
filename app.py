@@ -203,7 +203,8 @@ def normalize_sponsors(value):
 
         name = str(item.get("name", "")).strip()
         logo_url = clean_text(item.get("logo_url"), 250000)
-        if not name and not logo_url:
+        website_url = normalize_website_url(item.get("website_url"))
+        if not name and not logo_url and not website_url:
             continue
 
         tier = str(item.get("tier", "bronze")).strip().lower()
@@ -214,6 +215,7 @@ def normalize_sponsors(value):
             "id": str(item.get("id", "")).strip()[:80],
             "name": name or "Nieuwe sponsor",
             "logo_url": logo_url,
+            "website_url": website_url,
             "tier": tier,
             "created_by": clean_text(item.get("created_by"), 120),
             "created_at": clean_text(item.get("created_at"), 80),
@@ -245,6 +247,7 @@ def sponsor_signature(sponsor):
     return {
         "name": sponsor.get("name", ""),
         "logo_url": sponsor.get("logo_url", ""),
+        "website_url": sponsor.get("website_url", ""),
         "tier": sponsor.get("tier", "bronze"),
     }
 
@@ -291,6 +294,7 @@ def describe_sponsor_delta(previous_sponsor, next_sponsor):
 
     labels = {
         "name": "Naam",
+        "website_url": "Website",
         "tier": "Tier",
     }
     changes = []
@@ -440,6 +444,18 @@ def has_admin_config() -> bool:
 
 def password_hash(password: str) -> str:
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
+
+def normalize_website_url(value):
+    website_url = clean_text(value, 500)
+    if not website_url:
+        return ""
+    lower_url = website_url.lower()
+    if lower_url.startswith(("http://", "https://")):
+        return website_url
+    if ":" in website_url:
+        return ""
+    return "https://" + website_url
 
 
 def clean_text(value, limit=500):

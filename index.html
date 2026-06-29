@@ -1353,6 +1353,9 @@
     }
 
     .sponsor-card {
+      --tier-color: rgba(255, 248, 232, 0.48);
+      --tier-glow: rgba(255, 248, 232, 0.18);
+      --tier-border: rgba(255, 248, 232, 0.34);
       position: relative;
       grid-column: span 3;
       min-height: 210px;
@@ -1363,7 +1366,29 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
-      background: rgba(255, 248, 232, 0.07);
+      background:
+        linear-gradient(90deg, rgba(255, 248, 232, 0.055) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(0deg, rgba(255, 248, 232, 0.04) 1px, transparent 1px) 0 0 / 32px 32px,
+        repeating-linear-gradient(135deg, rgba(255, 248, 232, 0.03) 0 1px, transparent 1px 15px),
+        #080806;
+      color: var(--text-primary);
+      text-decoration: none;
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+      transition: border-color 180ms var(--ease), box-shadow 220ms var(--ease), transform 180ms var(--ease);
+    }
+
+    a.sponsor-card {
+      cursor: pointer;
+    }
+
+    .sponsor-card:hover,
+    .sponsor-card:focus-visible {
+      border-color: var(--tier-color);
+      box-shadow:
+        0 0 34px var(--tier-glow),
+        inset 0 0 0 1px var(--tier-border);
+      outline: 0;
+      transform: translateY(-2px);
     }
 
     .sponsors-showcase.is-carousel .sponsor-card {
@@ -1386,35 +1411,41 @@
     }
 
     .sponsor-card.tier-platinum {
+      --tier-color: #77e7ff;
+      --tier-glow: rgba(119, 231, 255, 0.34);
+      --tier-border: rgba(119, 231, 255, 0.42);
       grid-column: span 6;
       min-height: 300px;
-      border-color: var(--sky);
-      background: var(--surface-strong);
-      color: var(--ink);
-      box-shadow: 12px 12px 0 var(--sky);
+      border-color: rgba(119, 231, 255, 0.48);
     }
 
     .sponsor-card.tier-gold {
+      --tier-color: var(--solar);
+      --tier-glow: rgba(255, 176, 0, 0.34);
+      --tier-border: rgba(255, 176, 0, 0.42);
       grid-column: span 4;
       min-height: 260px;
-      border-color: var(--accent);
-      background: rgba(217, 255, 63, 0.16);
+      border-color: rgba(255, 176, 0, 0.44);
     }
 
     .sponsor-card.tier-silver {
+      --tier-color: #fff8e8;
+      --tier-glow: rgba(255, 248, 232, 0.28);
+      --tier-border: rgba(255, 248, 232, 0.42);
       grid-column: span 3;
       min-height: 230px;
       border-color: rgba(255, 248, 232, 0.42);
-      background: rgba(255, 248, 232, 0.1);
     }
 
     .sponsor-card.tier-bronze {
-      border-color: rgba(255, 90, 61, 0.44);
-      background: rgba(255, 90, 61, 0.12);
+      --tier-color: #c98450;
+      --tier-glow: rgba(201, 132, 80, 0.34);
+      --tier-border: rgba(201, 132, 80, 0.42);
+      border-color: rgba(201, 132, 80, 0.44);
     }
 
     .sponsor-card.tier-platinum::before {
-      color: rgba(8, 8, 6, 0.08);
+      color: rgba(255, 248, 232, 0.055);
     }
 
     .sponsor-tier {
@@ -1427,7 +1458,7 @@
       padding: 0 9px;
       border: 1px solid currentColor;
       border-radius: 999px;
-      color: var(--accent);
+      color: var(--tier-color);
       font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
@@ -1436,7 +1467,7 @@
     }
 
     .sponsor-card.tier-platinum .sponsor-tier {
-      color: #005b6b;
+      color: var(--tier-color);
     }
 
     .sponsor-logo-box {
@@ -1449,13 +1480,20 @@
       border: 1px solid currentColor;
       border-color: rgba(255, 248, 232, 0.18);
       border-radius: 6px;
-      background: rgba(8, 8, 6, 0.28);
+      background: rgba(255, 248, 232, 0.045);
+      transition: border-color 180ms var(--ease), background 180ms var(--ease);
+    }
+
+    .sponsor-card:hover .sponsor-logo-box,
+    .sponsor-card:focus-visible .sponsor-logo-box {
+      border-color: var(--tier-border);
+      background: rgba(255, 248, 232, 0.065);
     }
 
     .sponsor-card.tier-platinum .sponsor-logo-box {
       min-height: 154px;
-      border-color: rgba(8, 8, 6, 0.16);
-      background: #fffaf0;
+      border-color: rgba(119, 231, 255, 0.28);
+      background: rgba(255, 248, 232, 0.045);
     }
 
     .sponsor-card.tier-gold .sponsor-logo-box {
@@ -1493,7 +1531,7 @@
       aspect-ratio: 1;
       border: 1px solid currentColor;
       border-radius: 50%;
-      color: var(--accent);
+      color: var(--tier-color);
       font-family: var(--body);
       font-size: 28px;
       font-weight: 900;
@@ -1503,7 +1541,7 @@
 
     .sponsor-card.tier-platinum .sponsor-logo-mark {
       width: 118px;
-      color: var(--coral);
+      color: var(--tier-color);
       font-size: 42px;
     }
 
@@ -3164,6 +3202,9 @@
           var card = createSponsorCard(sponsor);
           if (index >= sorted.length) {
             card.setAttribute("aria-hidden", "true");
+            if (card.tagName === "A") {
+              card.tabIndex = -1;
+            }
           }
           list.appendChild(card);
         });
@@ -3182,18 +3223,23 @@
           return {
             name: String(sponsor.name || "").trim(),
             logo_url: String(sponsor.logo_url || "").trim(),
+            website_url: normalizeSponsorWebsiteUrl(sponsor.website_url),
             tier: tier
           };
         }).filter(function (sponsor) {
-          return sponsor.name || sponsor.logo_url;
+          return sponsor.name || sponsor.logo_url || sponsor.website_url;
         });
       }
 
       function createSponsorCard(sponsor) {
-        var card = document.createElement("article");
+        var card = document.createElement(sponsor.website_url ? "a" : "article");
         var tier = sponsor.tier || "bronze";
         card.className = "sponsor-card tier-" + tier;
         card.setAttribute("data-tier", sponsorTierLabel(tier));
+        if (sponsor.website_url) {
+          card.href = sponsor.website_url;
+          card.setAttribute("aria-label", "Open website van " + (sponsor.name || "sponsor"));
+        }
 
         var badge = document.createElement("span");
         badge.className = "sponsor-tier";
@@ -3224,6 +3270,21 @@
         card.appendChild(title);
 
         return card;
+      }
+
+      function normalizeSponsorWebsiteUrl(value) {
+        var websiteUrl = String(value || "").trim();
+        if (!websiteUrl) {
+          return "";
+        }
+        var lowerUrl = websiteUrl.toLowerCase();
+        if (lowerUrl.indexOf("http://") === 0 || lowerUrl.indexOf("https://") === 0) {
+          return websiteUrl;
+        }
+        if (websiteUrl.indexOf(":") !== -1) {
+          return "";
+        }
+        return "https://" + websiteUrl;
       }
 
       function createSponsorMark(name) {
