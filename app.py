@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, Response, jsonify, request, send_from_directory, session
+from flask import Flask, Response, abort, jsonify, request, send_from_directory, session
 
 load_dotenv()
 
@@ -156,6 +156,11 @@ def setting_bool(value, default=True):
     if value is None:
         return default
     return str(value).strip().lower() not in {"0", "false", "nee", "no", "off", "uit"}
+
+
+def bolus_action_enabled():
+    """Return whether the complete public bolus action is available."""
+    return setting_bool(get_setting("BOLUS_ACTION_ENABLED", "true"), True)
 
 
 def normalize_actions(value):
@@ -732,7 +737,11 @@ def large_donation_page():
 @app.get("/bolussen")
 @app.get("/bolussen.html")
 def bolus_order_page():
-    return send_from_directory(BASE_DIR, "bolussen.html")
+    if not bolus_action_enabled():
+        abort(404)
+    response = send_from_directory(BASE_DIR, "bolussen.html")
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
 
 
 @app.get("/config.js")
@@ -750,16 +759,22 @@ def config_js():
         "IBAN_NAME": get_setting("IBAN_NAME", "Stichting [naam invullen]"),
         "TIKKIE_URL": get_setting("TIKKIE_URL", "[Tikkie link invullen]"),
         "FUNDRAISING_URL": get_setting("FUNDRAISING_URL", DEFAULT_FUNDRAISING_URL),
-        "BOLUS_PRICE_EUR": BOLUS_PRICE_EUR,
-        "BOLUSES_PER_PACKAGE": BOLUSES_PER_PACKAGE,
-        "BOLUS_ACTION_DATE": BOLUS_ACTION_DATE,
-        "BOLUS_ORDER_DEADLINE": BOLUS_ORDER_DEADLINE,
+        "BOLUS_ACTION_ENABLED": bolus_action_enabled(),
         "LARGE_DONATIONS_ENABLED": setting_bool(get_setting("LARGE_DONATIONS_ENABLED", "true"), True),
         "ACTIONS": normalize_actions(get_setting("ACTIONS", DEFAULT_ACTIONS)),
         "SPONSORS": normalize_sponsors(get_setting("SPONSORS", DEFAULT_SPONSORS)),
     }
+    if config["BOLUS_ACTION_ENABLED"]:
+        config.update({
+            "BOLUS_PRICE_EUR": BOLUS_PRICE_EUR,
+            "BOLUSES_PER_PACKAGE": BOLUSES_PER_PACKAGE,
+            "BOLUS_ACTION_DATE": BOLUS_ACTION_DATE,
+            "BOLUS_ORDER_DEADLINE": BOLUS_ORDER_DEADLINE,
+        })
     body = "window.NAF_CONFIG = " + json.dumps(config, ensure_ascii=True) + ";\n"
-    return Response(body, mimetype="application/javascript")
+    response = Response(body, mimetype="application/javascript")
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
 
 
 @app.get("/favicon.svg")
@@ -769,6 +784,12 @@ def favicon():
 
 @app.get("/images/<path:filename>")
 def images(filename):
+    if filename == "bolussen-4.png":
+        if not bolus_action_enabled():
+            abort(404)
+        response = send_from_directory(BASE_DIR / "images", filename, max_age=0)
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+        return response
     return send_from_directory(BASE_DIR / "images", filename, max_age=86400)
 
 
@@ -918,6 +939,7 @@ def get_settings():
         "IBAN": settings.get("IBAN", os.environ.get("IBAN", "[IBAN invullen]")),
         "IBAN_NAME": settings.get("IBAN_NAME", os.environ.get("IBAN_NAME", "Stichting [naam invullen]")),
         "TIKKIE_URL": settings.get("TIKKIE_URL", os.environ.get("TIKKIE_URL", "[Tikkie link invullen]")),
+        "BOLUS_ACTION_ENABLED": setting_bool(settings.get("BOLUS_ACTION_ENABLED", os.environ.get("BOLUS_ACTION_ENABLED", "true")), True),
         "LARGE_DONATIONS_ENABLED": setting_bool(settings.get("LARGE_DONATIONS_ENABLED", os.environ.get("LARGE_DONATIONS_ENABLED", "true")), True),
         "ACTIONS": normalize_actions(settings.get("ACTIONS", DEFAULT_ACTIONS)),
         "SPONSORS": normalize_sponsors(settings.get("SPONSORS", DEFAULT_SPONSORS)),
@@ -937,6 +959,7 @@ def update_settings():
         "GOAL_EUR": str(settings.get("GOAL_EUR", os.environ.get("GOAL_EUR", "10000"))),
         "IBAN": settings.get("IBAN", os.environ.get("IBAN", "")),
         "IBAN_NAME": settings.get("IBAN_NAME", os.environ.get("IBAN_NAME", "")),
+        "BOLUS_ACTION_ENABLED": setting_bool(settings.get("BOLUS_ACTION_ENABLED", os.environ.get("BOLUS_ACTION_ENABLED", "true")), True),
         "LARGE_DONATIONS_ENABLED": setting_bool(settings.get("LARGE_DONATIONS_ENABLED", os.environ.get("LARGE_DONATIONS_ENABLED", "true")), True),
         "ACTIONS": normalize_actions(settings.get("ACTIONS", DEFAULT_ACTIONS)),
         "SPONSORS": normalize_sponsors(settings.get("SPONSORS", DEFAULT_SPONSORS)),
@@ -957,6 +980,7 @@ def update_settings():
         "IBAN": payload.get("IBAN", settings.get("IBAN", "")),
         "IBAN_NAME": payload.get("IBAN_NAME", settings.get("IBAN_NAME", "")),
         "TIKKIE_URL": payload.get("TIKKIE_URL", settings.get("TIKKIE_URL", "")),
+        "BOLUS_ACTION_ENABLED": "true" if setting_bool(payload.get("BOLUS_ACTION_ENABLED", settings.get("BOLUS_ACTION_ENABLED", "true")), True) else "false",
         "LARGE_DONATIONS_ENABLED": "true" if setting_bool(payload.get("LARGE_DONATIONS_ENABLED", settings.get("LARGE_DONATIONS_ENABLED", "true")), True) else "false",
         "ACTIONS": incoming_actions,
         "SPONSORS": incoming_sponsors,
@@ -974,6 +998,13 @@ def update_settings():
         if previous_settings["IBAN_NAME"] != settings.get("IBAN_NAME", ""):
             changed.append("rekeninghouder")
             detail_lines.append(describe_value_change("Rekeninghouder", previous_settings["IBAN_NAME"], settings.get("IBAN_NAME", "")))
+        if previous_settings["BOLUS_ACTION_ENABLED"] != setting_bool(settings.get("BOLUS_ACTION_ENABLED", "true"), True):
+            changed.append("bolussenactie")
+            detail_lines.append(describe_value_change(
+                "Bolussenactie",
+                "aan" if previous_settings["BOLUS_ACTION_ENABLED"] else "uit",
+                "aan" if setting_bool(settings.get("BOLUS_ACTION_ENABLED", "true"), True) else "uit",
+            ))
         if previous_settings["LARGE_DONATIONS_ENABLED"] != setting_bool(settings.get("LARGE_DONATIONS_ENABLED", "true"), True):
             changed.append("grote donaties")
             detail_lines.append(describe_value_change(
@@ -1021,6 +1052,7 @@ def update_settings():
                 "GOAL_EUR": int(settings.get("GOAL_EUR", os.environ.get("GOAL_EUR", "10000"))),
                 "IBAN": settings.get("IBAN", os.environ.get("IBAN", "")),
                 "IBAN_NAME": settings.get("IBAN_NAME", os.environ.get("IBAN_NAME", "")),
+                "BOLUS_ACTION_ENABLED": setting_bool(settings.get("BOLUS_ACTION_ENABLED", "true"), True),
                 "LARGE_DONATIONS_ENABLED": setting_bool(settings.get("LARGE_DONATIONS_ENABLED", "true"), True),
                 "ACTIONS": normalize_actions(settings.get("ACTIONS", DEFAULT_ACTIONS)),
                 "SPONSORS": normalize_sponsors(settings.get("SPONSORS", DEFAULT_SPONSORS)),
@@ -1097,6 +1129,8 @@ def add_donation():
 
 @app.post("/api/bolus-orders")
 def create_bolus_order():
+    if not bolus_action_enabled():
+        return jsonify({"error": "Niet gevonden."}), 404
     if not has_admin_config():
         return jsonify({"error": "Bestellen is tijdelijk niet beschikbaar."}), 500
     if not bolus_orders_open():

@@ -1018,6 +1018,19 @@
             </div>
             <a class="button" id="bolus-export-link" href="/api/bolus-orders/export.xlsx">Exporteer naar Excel</a>
           </div>
+          <div class="panel-body">
+            <div class="switch-field">
+              <div class="switch-copy">
+                <label for="bolus_action_enabled">Publieke bolussenactie</label>
+                <p id="bolus-action-status">Actief: de actiekaart, bestelknoppen en bestelpagina zijn zichtbaar.</p>
+              </div>
+              <label class="switch" aria-label="Bolussenactie aan of uit">
+                <input id="bolus_action_enabled" name="bolus_action_enabled" type="checkbox" checked disabled>
+                <span></span>
+              </label>
+            </div>
+            <p class="message" id="bolus-action-message" aria-live="polite"></p>
+          </div>
           <div class="order-stats" aria-label="Samenvatting bolussenbestellingen">
             <div class="order-stat"><span class="micro-label">Bestellingen</span><strong id="bolus-order-count">0</strong></div>
             <div class="order-stat"><span class="micro-label">Pakjes</span><strong id="bolus-package-count">0</strong></div>
@@ -1228,6 +1241,7 @@
       var actionsMessage = document.getElementById("actions-message");
       var sponsorsMessage = document.getElementById("sponsors-message");
       var bolusOrdersMessage = document.getElementById("bolus-orders-message");
+      var bolusActionMessage = document.getElementById("bolus-action-message");
       var largeFormsMessage = document.getElementById("large-forms-message");
       var contactMessage = document.getElementById("contact-message");
       var donationsBody = document.getElementById("donations-body");
@@ -1243,6 +1257,7 @@
         GOAL_EUR: goal,
         IBAN: config.IBAN || "",
         IBAN_NAME: config.IBAN_NAME || "",
+        BOLUS_ACTION_ENABLED: boolSetting(config.BOLUS_ACTION_ENABLED, true),
         LARGE_DONATIONS_ENABLED: boolSetting(config.LARGE_DONATIONS_ENABLED, true),
         ACTIONS: normalizeActions(config.ACTIONS),
         SPONSORS: normalizeSponsors(config.SPONSORS)
@@ -1256,6 +1271,7 @@
       document.getElementById("password-form").addEventListener("submit", handlePassword);
       document.getElementById("donation-form").addEventListener("submit", handleInsert);
       document.getElementById("settings-form").addEventListener("submit", handleSettingsSave);
+      document.getElementById("bolus_action_enabled").addEventListener("change", handleBolusActionToggle);
       document.getElementById("actions-form").addEventListener("submit", handleActionsSave);
       document.getElementById("add-action-button").addEventListener("click", addAction);
       document.getElementById("sponsors-form").addEventListener("submit", handleSponsorsSave);
@@ -1629,6 +1645,7 @@
             GOAL_EUR: Number(config.GOAL_EUR || 10000),
             IBAN: config.IBAN || "",
             IBAN_NAME: config.IBAN_NAME || "",
+            BOLUS_ACTION_ENABLED: boolSetting(config.BOLUS_ACTION_ENABLED, true),
             LARGE_DONATIONS_ENABLED: boolSetting(config.LARGE_DONATIONS_ENABLED, true),
             ACTIONS: normalizeActions(config.ACTIONS),
             SPONSORS: normalizeSponsors(config.SPONSORS)
@@ -1638,6 +1655,9 @@
           document.getElementById("goal").value = settingsState.GOAL_EUR;
           document.getElementById("iban").value = settingsState.IBAN;
           document.getElementById("iban_name").value = settingsState.IBAN_NAME;
+          document.getElementById("bolus_action_enabled").checked = settingsState.BOLUS_ACTION_ENABLED;
+          renderBolusActionStatus();
+          document.getElementById("bolus_action_enabled").disabled = false;
           document.getElementById("large_donations_enabled").checked = settingsState.LARGE_DONATIONS_ENABLED;
           renderActionsEditor(settingsState.ACTIONS);
           renderSponsorsEditor(settingsState.SPONSORS);
@@ -1659,6 +1679,7 @@
             GOAL_EUR: Number(body.GOAL_EUR || 10000),
             IBAN: body.IBAN || "",
             IBAN_NAME: body.IBAN_NAME || "",
+            BOLUS_ACTION_ENABLED: boolSetting(body.BOLUS_ACTION_ENABLED, true),
             LARGE_DONATIONS_ENABLED: boolSetting(body.LARGE_DONATIONS_ENABLED, true),
             ACTIONS: normalizeActions(body.ACTIONS),
             SPONSORS: normalizeSponsors(body.SPONSORS)
@@ -1668,6 +1689,9 @@
           document.getElementById("goal").value = settingsState.GOAL_EUR;
           document.getElementById("iban").value = settingsState.IBAN;
           document.getElementById("iban_name").value = settingsState.IBAN_NAME;
+          document.getElementById("bolus_action_enabled").checked = settingsState.BOLUS_ACTION_ENABLED;
+          renderBolusActionStatus();
+          document.getElementById("bolus_action_enabled").disabled = false;
           document.getElementById("large_donations_enabled").checked = settingsState.LARGE_DONATIONS_ENABLED;
           renderActionsEditor(settingsState.ACTIONS);
           renderSponsorsEditor(settingsState.SPONSORS);
@@ -2272,6 +2296,41 @@
         }
       }
 
+      async function handleBolusActionToggle() {
+        var input = document.getElementById("bolus_action_enabled");
+        var previousValue = settingsState.BOLUS_ACTION_ENABLED;
+        settingsState.BOLUS_ACTION_ENABLED = input.checked;
+        renderBolusActionStatus();
+        input.disabled = true;
+        bolusActionMessage.className = "message";
+        bolusActionMessage.textContent = "Bolussenactie opslaan...";
+
+        try {
+          await saveSettings(settingsState);
+          input.checked = settingsState.BOLUS_ACTION_ENABLED;
+          renderBolusActionStatus();
+          bolusActionMessage.textContent = settingsState.BOLUS_ACTION_ENABLED
+            ? "Bolussenactie is actief."
+            : "Bolussenactie is uitgeschakeld en volledig verborgen op de publieke site.";
+        } catch (error) {
+          settingsState.BOLUS_ACTION_ENABLED = previousValue;
+          input.checked = previousValue;
+          renderBolusActionStatus();
+          handleAuthError(error);
+          bolusActionMessage.className = "message error";
+          bolusActionMessage.textContent = error.message || "Bolussenactie opslaan is mislukt.";
+        } finally {
+          input.disabled = false;
+        }
+      }
+
+      function renderBolusActionStatus() {
+        var enabled = document.getElementById("bolus_action_enabled").checked;
+        document.getElementById("bolus-action-status").textContent = enabled
+          ? "Actief: de actiekaart, bestelknoppen en bestelpagina zijn zichtbaar."
+          : "Inactief: de publieke site en bestel-API tonen geen spoor van de bolussenactie.";
+      }
+
       function renderActionsEditor(actions) {
         actionsEditor.innerHTML = "";
         normalizeActions(actions).forEach(function (action, index) {
@@ -2652,6 +2711,7 @@
             GOAL_EUR: Number(nextSettings.GOAL_EUR || 10000),
             IBAN: nextSettings.IBAN || "",
             IBAN_NAME: nextSettings.IBAN_NAME || "",
+            BOLUS_ACTION_ENABLED: boolSetting(nextSettings.BOLUS_ACTION_ENABLED, true),
             LARGE_DONATIONS_ENABLED: boolSetting(nextSettings.LARGE_DONATIONS_ENABLED, true),
             ACTIONS: normalizeActions(nextSettings.ACTIONS),
             SPONSORS: normalizeSponsors(nextSettings.SPONSORS)
@@ -2667,6 +2727,7 @@
             GOAL_EUR: Number(body.settings.GOAL_EUR || nextSettings.GOAL_EUR || 10000),
             IBAN: body.settings.IBAN || "",
             IBAN_NAME: body.settings.IBAN_NAME || "",
+            BOLUS_ACTION_ENABLED: boolSetting(body.settings.BOLUS_ACTION_ENABLED, true),
             LARGE_DONATIONS_ENABLED: boolSetting(body.settings.LARGE_DONATIONS_ENABLED, true),
             ACTIONS: normalizeActions(body.settings.ACTIONS),
             SPONSORS: normalizeSponsors(body.settings.SPONSORS)
@@ -2689,6 +2750,7 @@
             GOAL_EUR: Number(nextSettings.GOAL_EUR || 10000),
             IBAN: nextSettings.IBAN || "",
             IBAN_NAME: nextSettings.IBAN_NAME || "",
+            BOLUS_ACTION_ENABLED: boolSetting(nextSettings.BOLUS_ACTION_ENABLED, true),
             LARGE_DONATIONS_ENABLED: boolSetting(nextSettings.LARGE_DONATIONS_ENABLED, true),
             ACTIONS: normalizeActions(nextSettings.ACTIONS),
             SPONSORS: normalizeSponsors(nextSettings.SPONSORS)
@@ -2702,6 +2764,7 @@
         settingsState.GOAL_EUR = Number(document.getElementById("goal").value || 10000);
         settingsState.IBAN = document.getElementById("iban").value.trim();
         settingsState.IBAN_NAME = document.getElementById("iban_name").value.trim();
+        settingsState.BOLUS_ACTION_ENABLED = document.getElementById("bolus_action_enabled").checked;
         settingsState.LARGE_DONATIONS_ENABLED = document.getElementById("large_donations_enabled").checked;
         settingsState.ACTIONS = normalizeActions(collectActions());
         settingsState.SPONSORS = normalizeSponsors(collectSponsors());
