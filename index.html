@@ -2738,7 +2738,8 @@
       var currencyFormat = new Intl.NumberFormat("nl-NL", {
         style: "currency",
         currency: "EUR",
-        maximumFractionDigits: 0
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
       });
       var progressRing = document.getElementById("progress-ring");
       var radius = 92;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bestel bolussen voor de Uganda-actie van Guido de Bres. Vijf bolussen per pakje voor vijf euro.">
+  <meta name="description" content="Bestel bolussen voor de Uganda-actie van Guido de Bres. Vier bolussen per pakje voor €4,99.">
   <title>Bolussen bestellen - Noah's Ark Fundraiser</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,39 +273,20 @@
       line-height: 0.95;
     }
 
-    .bolus-pack {
-      position: relative;
-      height: 170px;
+    .bolus-photo {
       margin: 5px 0 22px;
       border: 1px solid var(--border);
       border-radius: 7px;
-      background: var(--coral);
       overflow: hidden;
     }
 
-    .bolus {
-      position: absolute;
-      width: 116px;
-      height: 36px;
-      border: 2px solid var(--ink);
-      border-radius: 65% 38% 62% 40%;
-      background: var(--surface-strong);
-      box-shadow: 5px 5px 0 rgba(8, 8, 6, 0.22);
-      transform: rotate(-12deg);
+    .bolus-photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
     }
-
-    .bolus::after {
-      content: "";
-      position: absolute;
-      inset: 9px 16px;
-      border-top: 2px dashed rgba(8, 8, 6, 0.34);
-    }
-
-    .bolus:nth-child(1) { left: 18px; top: 20px; }
-    .bolus:nth-child(2) { right: 16px; top: 28px; transform: rotate(13deg); }
-    .bolus:nth-child(3) { left: 31px; top: 78px; transform: rotate(7deg); }
-    .bolus:nth-child(4) { right: 31px; top: 91px; transform: rotate(-9deg); }
-    .bolus:nth-child(5) { left: calc(50% - 58px); bottom: 12px; transform: rotate(3deg); }
 
     .fact-list { display: grid; gap: 0; border-top: 1px solid var(--border); }
     .fact-row { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
@@ -317,7 +298,6 @@
     .success-box.is-visible, .closed-box.is-visible { display: grid; gap: 17px; }
     .success-box strong, .closed-box strong { font-family: var(--display); font-size: clamp(31px, 4vw, 48px); line-height: 0.98; }
     .success-box p, .closed-box p { margin: 0; font-weight: 680; }
-    .order-code { width: fit-content; padding: 8px 11px; border: 1px solid var(--ink); border-radius: 4px; background: var(--sky); font-family: var(--mono); font-weight: 800; }
 
     @media (max-width: 830px) {
       .hero, .layout { grid-template-columns: 1fr; }
@@ -330,7 +310,6 @@
       .field-row { grid-template-columns: 1fr; }
       h1 { font-size: clamp(48px, 18vw, 78px); }
       .form-actions .button { width: 100%; }
-      .bolus-pack { height: 188px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -398,12 +377,12 @@
           </div>
           <div class="order-total" aria-live="polite">
             <div>
-              <span id="package-summary">1 pakje &middot; 5 bolussen</span>
-              <span>&euro;5 per pakje</span>
+              <span id="package-summary">1 pakje &middot; 4 bolussen</span>
+              <span>&euro;4,99 per pakje</span>
             </div>
-            <strong id="total-value">&euro; 5</strong>
+            <strong id="total-value">&euro; 4,99</strong>
           </div>
-          <p class="payment-note">Na het opslaan gaat u direct door naar de bestaande fundraiser om het totaalbedrag te betalen. Wij controleren de betaling en zetten de bestelling daarna op betaald.</p>
+          <p class="payment-note">Na het opslaan gaat u direct door naar de bestaande fundraiser om het totaalbedrag te betalen. Laat daar alstublieft uw naam zichtbaar en doneer niet anoniem. Gebruik dezelfde naam als in dit bestelformulier, zodat wij uw betaling kunnen herkennen.</p>
           <div class="form-actions">
             <button class="button dark" type="submit">Bestellen en betalen</button>
             <a class="button" href="index.html">Annuleren</a>
@@ -413,8 +392,7 @@
 
         <div class="success-box" id="success-box">
           <strong>Bestelling staat klaar. Rond nu de betaling af.</strong>
-          <p>Betaal <strong id="success-total">&euro; 5</strong> via de fundraiser. Vermeld waar mogelijk uw bestelcode, zodat wij uw betaling snel herkennen.</p>
-          <span class="order-code" id="order-code">BOL-00000000</span>
+          <p>Betaal <strong id="success-total">&euro; 4,99</strong> via de fundraiser. Laat op GoFundMe uw naam zichtbaar en doneer niet anoniem. Gebruik dezelfde naam als hierboven.</p>
           <div class="form-actions">
             <a class="button dark" id="payment-link" href="#" target="_blank" rel="noreferrer">Betaal via fundraiser</a>
             <a class="button" href="index.html">Terug naar de site</a>
@@ -433,13 +411,13 @@
 
       <aside class="side-card" aria-label="Informatie over het bolussenpakket">
         <p class="kicker">Een pakje voor het goede doel</p>
-        <h2>Vijf bolussen. Vijf euro.</h2>
-        <div class="bolus-pack" aria-hidden="true">
-          <span class="bolus"></span><span class="bolus"></span><span class="bolus"></span><span class="bolus"></span><span class="bolus"></span>
-        </div>
+        <h2>Vier bolussen. &euro;4,99.</h2>
+        <figure class="bolus-photo">
+          <img src="images/bolussen-4.png" width="1536" height="1024" alt="Vier Zeeuwse bolussen met bruine suiker en kaneel op een donkere schaal">
+        </figure>
         <div class="fact-list">
-          <div class="fact-row"><span class="micro-label">Per pakje</span><strong>5 bolussen</strong></div>
-          <div class="fact-row"><span class="micro-label">Prijs</span><strong>&euro;5</strong></div>
+          <div class="fact-row"><span class="micro-label">Per pakje</span><strong>4 bolussen</strong></div>
+          <div class="fact-row"><span class="micro-label">Prijs</span><strong>&euro;4,99</strong></div>
           <div class="fact-row"><span class="micro-label">Actiedag</span><strong>14 januari 2027</strong></div>
           <div class="fact-row"><span class="micro-label">Opbrengst</span><strong>Noah's Ark Uganda</strong></div>
         </div>
@@ -455,8 +433,8 @@
 
       var config = window.NAF_CONFIG || {};
       var apiBase = String(config.ADMIN_API_URL || "").replace(/\/+$/, "");
-      var price = Number(config.BOLUS_PRICE_EUR || 5);
-      var perPackage = Number(config.BOLUSES_PER_PACKAGE || 5);
+      var price = Number(config.BOLUS_PRICE_EUR || 4.99);
+      var perPackage = Number(config.BOLUSES_PER_PACKAGE || 4);
       var fundraiserUrl = String(config.FUNDRAISING_URL || "https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark");
       var deadline = new Date(config.BOLUS_ORDER_DEADLINE || "2027-01-13T23:59:59+01:00");
       var form = document.getElementById("bolus-form");
@@ -465,7 +443,7 @@
       var successBox = document.getElementById("success-box");
       var closedBox = document.getElementById("closed-box");
       var paymentLink = document.getElementById("payment-link");
-      var currency = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+      var currency = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
       if (Date.now() > deadline.getTime()) {
         form.style.display = "none";
@@ -524,7 +502,6 @@
 
           var order = body.order || {};
           document.getElementById("success-total").textContent = currency.format(Number(order.total_eur || packages * price));
-          document.getElementById("order-code").textContent = order.order_code || "Bestelling opgeslagen";
           paymentLink.href = body.fundraising_url || fundraiserUrl;
           form.style.display = "none";
           successBox.classList.add("is-visible");

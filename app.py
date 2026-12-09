@@ -67,8 +67,8 @@ SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 _SUPABASE_ADMIN_CLIENT = None
 
-BOLUS_PRICE_EUR = 5
-BOLUSES_PER_PACKAGE = 5
+BOLUS_PRICE_EUR = 4.99
+BOLUSES_PER_PACKAGE = 4
 BOLUS_ACTION_DATE = "2027-01-14"
 BOLUS_ORDER_DEADLINE = "2027-01-13T23:59:59+01:00"
 DEFAULT_FUNDRAISING_URL = "https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark?attribution_id=sl:cead965a-749b-4d4f-8b1c-ec9d6052efa0"
@@ -489,14 +489,14 @@ def normalize_bolus_orders(value):
         paid = bool(item.get("paid", False))
         orders.append({
             "id": clean_text(item.get("id"), 80) or str(uuid.uuid4()),
-            "order_code": clean_text(item.get("order_code"), 24),
             "name": clean_text(item.get("name"), 160),
             "email": clean_text(item.get("email"), 180),
             "phone": clean_text(item.get("phone"), 80),
             "packages": packages,
             "boluses": packages * BOLUSES_PER_PACKAGE,
-            "total_eur": packages * BOLUS_PRICE_EUR,
+            "total_eur": round(packages * BOLUS_PRICE_EUR, 2),
             "paid": paid,
+            "donation_id": clean_text(item.get("donation_id"), 80) if paid else "",
             "created_at": clean_text(item.get("created_at"), 80),
             "paid_at": clean_text(item.get("paid_at"), 80) if paid else "",
             "updated_at": clean_text(item.get("updated_at"), 80),
@@ -671,6 +671,26 @@ def insert_with_optional_created_by(table_name, row):
         fallback = dict(row)
         fallback.pop("created_by", None)
         return supabase_admin().table(table_name).insert(fallback).execute()
+
+
+def create_bolus_meter_donation(order):
+    row = {
+        "amount": round(float(order.get("total_eur", 0)), 2),
+        "donor_name": order.get("name") or None,
+        "note": "Bolussenactie 14 januari 2027 - " + str(order.get("packages", 0)) + " pakje(s)",
+        "created_by": current_admin_name(),
+    }
+    response = insert_with_optional_created_by("donations", row)
+    donation = response.data[0] if response.data else {}
+    donation_id = clean_text(donation.get("id"), 80)
+    if not donation_id:
+        raise RuntimeError("De gekoppelde donatie kreeg geen ID.")
+    return donation_id
+
+
+def delete_bolus_meter_donation(donation_id):
+    if donation_id:
+        supabase_admin().table("donations").delete().eq("id", donation_id).execute()
 
 
 @app.get("/")
@@ -1104,14 +1124,14 @@ def create_bolus_order():
     order_id = str(uuid.uuid4())
     order = {
         "id": order_id,
-        "order_code": "BOL-" + order_id.split("-")[0].upper(),
         "name": name,
         "email": email,
         "phone": phone,
         "packages": packages,
         "boluses": packages * BOLUSES_PER_PACKAGE,
-        "total_eur": packages * BOLUS_PRICE_EUR,
+        "total_eur": round(packages * BOLUS_PRICE_EUR, 2),
         "paid": False,
+        "donation_id": "",
         "created_at": timestamp,
         "paid_at": "",
         "updated_at": timestamp,
@@ -1157,15 +1177,26 @@ def update_bolus_order(order_id):
         return jsonify({"error": "Betaalstatus ontbreekt."}), 400
     paid = payload["paid"]
     updated = None
+    previous = None
+    created_donation_id = ""
 
     with _BOLUS_ORDERS_LOCK:
         orders = load_bolus_orders()
         for order in orders:
             if order.get("id") != order_id:
                 continue
+            previous = dict(order)
             timestamp = iso_now()
+            if paid and not order.get("donation_id"):
+                try:
+                    created_donation_id = create_bolus_meter_donation(order)
+                except Exception as error:
+                    return jsonify({"error": "Kon het bedrag niet aan de donatieteller toevoegen. " + str(error)}), 500
+                order["donation_id"] = created_donation_id
             order["paid"] = paid
             order["paid_at"] = timestamp if paid else ""
+            if not paid:
+                order["donation_id"] = ""
             order["updated_at"] = timestamp
             order["updated_by"] = current_admin_name()
             updated = order
@@ -1173,13 +1204,30 @@ def update_bolus_order(order_id):
         if updated is None:
             return jsonify({"error": "Bestelling niet gevonden."}), 404
         if not save_bolus_orders(orders):
+            if created_donation_id:
+                try:
+                    delete_bolus_meter_donation(created_donation_id)
+                except Exception as error:
+                    print("Bolus donation rollback failed:", error)
             return jsonify({"error": "Kon de betaalstatus niet opslaan."}), 500
+
+        previous_donation_id = previous.get("donation_id") if previous else ""
+        if not paid and previous_donation_id:
+            try:
+                delete_bolus_meter_donation(previous_donation_id)
+            except Exception as error:
+                for index, order in enumerate(orders):
+                    if order.get("id") == order_id:
+                        orders[index] = previous
+                        break
+                save_bolus_orders(orders)
+                return jsonify({"error": "Kon het bedrag niet van de donatieteller verwijderen. " + str(error)}), 500
 
     log_admin_change(
         "bolusbetaling bijgewerkt",
         "bolus_order",
         order_id,
-        current_admin_name() + " markeerde bestelling " + (updated.get("order_code") or order_id) + (" als betaald." if paid else " als niet betaald."),
+        current_admin_name() + " markeerde de bestelling van " + (updated.get("name") or "Onbekend") + (" als betaald en voegde het bedrag toe aan de donatieteller." if paid else " als niet betaald en haalde het bedrag van de donatieteller."),
     )
     return jsonify({"order": updated})
 
@@ -1203,12 +1251,18 @@ def delete_bolus_order(order_id):
             return jsonify({"error": "Bestelling niet gevonden."}), 404
         if not save_bolus_orders(remaining):
             return jsonify({"error": "Kon de bestelling niet verwijderen."}), 500
+        if deleted.get("donation_id"):
+            try:
+                delete_bolus_meter_donation(deleted["donation_id"])
+            except Exception as error:
+                save_bolus_orders(orders)
+                return jsonify({"error": "Kon het gekoppelde bedrag niet van de donatieteller verwijderen. " + str(error)}), 500
 
     log_admin_change(
         "bolusbestelling verwijderd",
         "bolus_order",
         order_id,
-        current_admin_name() + " verwijderde bestelling " + (deleted.get("order_code") or order_id) + " van " + (deleted.get("name") or "Onbekend") + ".",
+        current_admin_name() + " verwijderde de bestelling van " + (deleted.get("name") or "Onbekend") + ".",
     )
     return jsonify({"ok": True})
 
@@ -1226,18 +1280,7 @@ def export_bolus_orders():
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Bolussenbestellingen"
-    headers = [
-        "Bestelcode",
-        "Naam",
-        "Aantal pakjes",
-        "Aantal bolussen",
-        "Totaalbedrag",
-        "Betaald",
-        "E-mail",
-        "Telefoon",
-        "Besteld op",
-        "Betaald op",
-    ]
+    headers = ["Naam", "Aantal pakjes", "Betaald"]
     sheet.append(headers)
     for cell in sheet[1]:
         cell.font = Font(bold=True, color="080806")
@@ -1246,25 +1289,16 @@ def export_bolus_orders():
 
     for order in orders:
         sheet.append([
-            order.get("order_code", ""),
             order.get("name", ""),
             int(order.get("packages", 0)),
-            int(order.get("boluses", 0)),
-            float(order.get("total_eur", 0)),
             "Ja" if order.get("paid") else "Nee",
-            order.get("email", ""),
-            order.get("phone", ""),
-            order.get("created_at", ""),
-            order.get("paid_at", ""),
         ])
 
     sheet.freeze_panes = "A2"
     sheet.auto_filter.ref = sheet.dimensions
-    widths = [18, 30, 16, 18, 16, 12, 32, 18, 28, 28]
+    widths = [34, 18, 14]
     for index, width in enumerate(widths, start=1):
         sheet.column_dimensions[chr(64 + index)].width = width
-    for cell in sheet["E"][1:]:
-        cell.number_format = 'EUR #,##0.00'
 
     output = io.BytesIO()
     workbook.save(output)
@@ -1686,6 +1720,21 @@ def delete_donation(donation_id):
     )
     donation = response.data[0] if response.data else {}
     supabase_admin().table("donations").delete().eq("id", donation_id).execute()
+    with _BOLUS_ORDERS_LOCK:
+        orders = load_bolus_orders()
+        linked_order = None
+        for order in orders:
+            if order.get("donation_id") != donation_id:
+                continue
+            linked_order = order
+            order["paid"] = False
+            order["donation_id"] = ""
+            order["paid_at"] = ""
+            order["updated_at"] = iso_now()
+            order["updated_by"] = current_admin_name()
+            break
+        if linked_order:
+            save_bolus_orders(orders)
     log_admin_change(
         "donatie verwijderd",
         "donation",

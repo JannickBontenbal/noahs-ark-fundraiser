@@ -1028,9 +1028,9 @@
               <thead>
                 <tr>
                   <th>Datum</th>
-                  <th>Bestelcode</th>
                   <th>Naam</th>
                   <th>Pakjes</th>
+                  <th>Bolussen</th>
                   <th>Totaal</th>
                   <th>Contact</th>
                   <th>Status</th>
@@ -1216,7 +1216,8 @@
       var currencyFormat = new Intl.NumberFormat("nl-NL", {
         style: "currency",
         currency: "EUR",
-        maximumFractionDigits: 0
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
       });
       var numberFormat = new Intl.NumberFormat("nl-NL", { maximumFractionDigits: 0 });
       var gate = document.getElementById("gate");
@@ -1864,9 +1865,9 @@
         rows.forEach(function (order) {
           var row = document.createElement("tr");
           row.appendChild(cell(formatDate(order.created_at)));
-          row.appendChild(cell(order.order_code || ""));
           row.appendChild(cell(order.name || "Onbekend"));
           row.appendChild(cell(String(Number(order.packages) || 0)));
+          row.appendChild(cell(String(Number(order.boluses) || 0)));
           row.appendChild(cell(currencyFormat.format(Number(order.total_eur) || 0)));
           row.appendChild(cell([order.email, order.phone].filter(Boolean).join(" · "), !order.email && !order.phone));
 
@@ -2204,7 +2205,9 @@
             return order.id === id ? body.order : order;
           });
           renderBolusOrders(currentBolusOrders);
-          bolusOrdersMessage.textContent = paid ? "Bestelling gemarkeerd als betaald." : "Bestelling gemarkeerd als niet betaald.";
+          bolusOrdersMessage.textContent = paid
+            ? "Bestelling gemarkeerd als betaald; het bedrag staat nu in de donatieteller."
+            : "Bestelling gemarkeerd als niet betaald; het bedrag is uit de donatieteller gehaald.";
         } catch (error) {
           handleAuthError(error);
           bolusOrdersMessage.className = "message error";
