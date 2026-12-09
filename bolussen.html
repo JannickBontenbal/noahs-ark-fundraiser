@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bestel bolussen voor de Uganda-actie van Guido de Bres. Vijf bolussen per pakje voor vijf euro.">
+  <title>Bolussen bestellen - Noah's Ark Fundraiser</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background: #080806;
+      --surface-strong: #f8efd8;
+      --text-primary: #fff8e8;
+      --text-muted: rgba(255, 248, 232, 0.68);
+      --ink: #080806;
+      --border: rgba(255, 248, 232, 0.18);
+      --acid: #d9ff3f;
+      --coral: #ff5a3d;
+      --sky: #77e7ff;
+      --display: "Fraunces", Georgia, serif;
+      --body: "Inter Tight", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--background); color-scheme: dark; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 248, 232, 0.045) 1px, transparent 1px) 0 0 / 74px 74px,
+        linear-gradient(0deg, rgba(255, 248, 232, 0.035) 1px, transparent 1px) 0 0 / 74px 74px,
+        repeating-linear-gradient(135deg, rgba(217, 255, 63, 0.045) 0 1px, transparent 1px 16px),
+        var(--background);
+      color: var(--text-primary);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      padding: 16px clamp(18px, 3.3vw, 46px);
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 8, 6, 0.76);
+      backdrop-filter: blur(18px);
+    }
+
+    .logo {
+      display: grid;
+      gap: 2px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .logo span, .kicker { color: var(--acid); }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid rgba(255, 248, 232, 0.34);
+      border-radius: 4px;
+      background: rgba(255, 248, 232, 0.03);
+      color: var(--text-primary);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: border-color 180ms var(--ease), color 180ms var(--ease), background 180ms var(--ease), transform 180ms var(--ease);
+    }
+
+    .button:hover, .button:focus-visible {
+      border-color: var(--acid);
+      color: var(--acid);
+      outline: 0;
+      transform: translateY(-1px);
+    }
+
+    .button.dark {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--text-primary);
+    }
+
+    .button.dark:hover, .button.dark:focus-visible {
+      background: var(--coral);
+      color: var(--ink);
+    }
+
+    .button[disabled] { cursor: wait; opacity: 0.62; transform: none; }
+
+    main {
+      width: min(100%, 1180px);
+      margin: 0 auto;
+      padding: clamp(38px, 7vw, 86px) clamp(18px, 3.3vw, 46px) 90px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.46fr);
+      gap: clamp(28px, 5vw, 70px);
+      align-items: end;
+      margin-bottom: 38px;
+    }
+
+    .kicker, label, .micro-label {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 880px;
+      margin: 12px 0 0;
+      font-size: clamp(54px, 9.5vw, 128px);
+      font-weight: 900;
+      line-height: 0.8;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+    }
+
+    h1 em {
+      color: var(--acid);
+      font-family: var(--display);
+      font-style: italic;
+      font-variation-settings: "SOFT" 80, "WONK" 1;
+      text-transform: none;
+    }
+
+    .deadline-card {
+      padding: 21px;
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      background: var(--acid);
+      color: var(--ink);
+      box-shadow: 10px 10px 0 var(--coral);
+    }
+
+    .deadline-card strong {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--display);
+      font-size: 31px;
+      line-height: 0.95;
+    }
+
+    .deadline-card p { margin: 12px 0 0; font-weight: 750; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 0.42fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      background: var(--surface-strong);
+      color: var(--ink);
+      box-shadow: 12px 12px 0 var(--sky);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 23px;
+      border-bottom: 1px solid rgba(8, 8, 6, 0.18);
+    }
+
+    .panel-head .kicker { color: #005b6b; }
+    .panel-head h2 {
+      margin: 7px 0 0;
+      font-family: var(--display);
+      font-size: clamp(38px, 5vw, 66px);
+      line-height: 0.92;
+    }
+
+    form { display: grid; gap: 17px; padding: 23px; }
+    .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 7px; }
+
+    .field label { color: var(--ink); }
+    input {
+      width: 100%;
+      min-height: 51px;
+      padding: 0 14px;
+      border: 1px solid rgba(8, 8, 6, 0.3);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.54);
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(119, 231, 255, 0.54); }
+    input::placeholder { color: rgba(8, 8, 6, 0.46); }
+    .honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+    .quantity-control {
+      display: grid;
+      grid-template-columns: 52px minmax(86px, 1fr) 52px;
+      gap: 8px;
+    }
+
+    .quantity-control button {
+      border: 1px solid var(--ink);
+      border-radius: 5px;
+      background: var(--ink);
+      color: var(--text-primary);
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .quantity-control button:hover, .quantity-control button:focus-visible { background: var(--coral); color: var(--ink); outline: 0; }
+    .quantity-control input { text-align: center; font-size: 21px; font-weight: 900; }
+
+    .order-total {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 18px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--acid);
+    }
+
+    .order-total span { display: block; font-weight: 700; }
+    .order-total strong { font-family: var(--display); font-size: 38px; line-height: 1; }
+
+    .payment-note {
+      margin: 0;
+      padding: 15px;
+      border-left: 4px solid var(--coral);
+      background: rgba(255, 90, 61, 0.1);
+      font-weight: 680;
+    }
+
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .panel .button:not(.dark) { border-color: rgba(8, 8, 6, 0.42); color: var(--ink); }
+    .form-message { min-height: 24px; margin: 0; color: #005b6b; font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .form-message.error { color: #b62013; }
+
+    .side-card {
+      padding: 23px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255, 248, 232, 0.055);
+    }
+
+    .side-card h2 {
+      margin: 7px 0 18px;
+      font-family: var(--display);
+      font-size: 42px;
+      line-height: 0.95;
+    }
+
+    .bolus-pack {
+      position: relative;
+      height: 170px;
+      margin: 5px 0 22px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--coral);
+      overflow: hidden;
+    }
+
+    .bolus {
+      position: absolute;
+      width: 116px;
+      height: 36px;
+      border: 2px solid var(--ink);
+      border-radius: 65% 38% 62% 40%;
+      background: var(--surface-strong);
+      box-shadow: 5px 5px 0 rgba(8, 8, 6, 0.22);
+      transform: rotate(-12deg);
+    }
+
+    .bolus::after {
+      content: "";
+      position: absolute;
+      inset: 9px 16px;
+      border-top: 2px dashed rgba(8, 8, 6, 0.34);
+    }
+
+    .bolus:nth-child(1) { left: 18px; top: 20px; }
+    .bolus:nth-child(2) { right: 16px; top: 28px; transform: rotate(13deg); }
+    .bolus:nth-child(3) { left: 31px; top: 78px; transform: rotate(7deg); }
+    .bolus:nth-child(4) { right: 31px; top: 91px; transform: rotate(-9deg); }
+    .bolus:nth-child(5) { left: calc(50% - 58px); bottom: 12px; transform: rotate(3deg); }
+
+    .fact-list { display: grid; gap: 0; border-top: 1px solid var(--border); }
+    .fact-row { display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .fact-row strong { text-align: right; }
+    .muted { color: var(--text-muted); }
+    .side-card .muted { margin: 18px 0 0; }
+
+    .success-box, .closed-box { display: none; padding: 24px; }
+    .success-box.is-visible, .closed-box.is-visible { display: grid; gap: 17px; }
+    .success-box strong, .closed-box strong { font-family: var(--display); font-size: clamp(31px, 4vw, 48px); line-height: 0.98; }
+    .success-box p, .closed-box p { margin: 0; font-weight: 680; }
+    .order-code { width: fit-content; padding: 8px 11px; border: 1px solid var(--ink); border-radius: 4px; background: var(--sky); font-family: var(--mono); font-weight: 800; }
+
+    @media (max-width: 830px) {
+      .hero, .layout { grid-template-columns: 1fr; }
+      .deadline-card { box-shadow: 7px 7px 0 var(--coral); }
+    }
+
+    @media (max-width: 560px) {
+      .nav { align-items: flex-start; }
+      .nav .button { min-height: 42px; padding: 0 12px; }
+      .field-row { grid-template-columns: 1fr; }
+      h1 { font-size: clamp(48px, 18vw, 78px); }
+      .form-actions .button { width: 100%; }
+      .bolus-pack { height: 188px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Hoofdnavigatie">
+    <a class="logo" href="index.html">
+      Guido de Br&egrave;s
+      <span>x Noah's Ark</span>
+    </a>
+    <a class="button" href="index.html#acties">Terug naar acties</a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="kicker">Bolussenactie / 14 januari 2027</p>
+        <h1>Bestel. <em>Proef.</em> Help.</h1>
+      </div>
+      <div class="deadline-card">
+        <span class="micro-label">Bestel- en betaaldeadline</span>
+        <strong>13 januari 2027<br>23:59 uur</strong>
+        <p>De actie wordt gehouden op 14 januari. Bestel en betaal daarom uiterlijk de dag ervoor.</p>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="order-heading">
+        <div class="panel-head">
+          <p class="kicker">Bestelformulier</p>
+          <h2 id="order-heading">Hoeveel pakjes wilt u?</h2>
+        </div>
+
+        <form id="bolus-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="name">Naam</label>
+              <input id="name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="email">E-mailadres</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="phone">Telefoonnummer (optioneel)</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel">
+            </div>
+            <div class="field">
+              <label for="packages">Aantal pakjes</label>
+              <div class="quantity-control">
+                <button type="button" data-step="-1" aria-label="Eén pakje minder">&minus;</button>
+                <input id="packages" name="packages" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" required>
+                <button type="button" data-step="1" aria-label="Eén pakje meer">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="honeypot" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="order-total" aria-live="polite">
+            <div>
+              <span id="package-summary">1 pakje &middot; 5 bolussen</span>
+              <span>&euro;5 per pakje</span>
+            </div>
+            <strong id="total-value">&euro; 5</strong>
+          </div>
+          <p class="payment-note">Na het opslaan gaat u direct door naar de bestaande fundraiser om het totaalbedrag te betalen. Wij controleren de betaling en zetten de bestelling daarna op betaald.</p>
+          <div class="form-actions">
+            <button class="button dark" type="submit">Bestellen en betalen</button>
+            <a class="button" href="index.html">Annuleren</a>
+          </div>
+          <p class="form-message" id="form-message" aria-live="polite"></p>
+        </form>
+
+        <div class="success-box" id="success-box">
+          <strong>Bestelling staat klaar. Rond nu de betaling af.</strong>
+          <p>Betaal <strong id="success-total">&euro; 5</strong> via de fundraiser. Vermeld waar mogelijk uw bestelcode, zodat wij uw betaling snel herkennen.</p>
+          <span class="order-code" id="order-code">BOL-00000000</span>
+          <div class="form-actions">
+            <a class="button dark" id="payment-link" href="#" target="_blank" rel="noreferrer">Betaal via fundraiser</a>
+            <a class="button" href="index.html">Terug naar de site</a>
+          </div>
+          <p>Uw bestelling blijft in het overzicht op “niet betaald” staan totdat het actieteam de betaling heeft gecontroleerd.</p>
+        </div>
+
+        <div class="closed-box" id="closed-box">
+          <strong>Bestellen is gesloten.</strong>
+          <p>De bestel- en betaaldeadline was 13 januari 2027 om 23:59 uur. De bolussenactie vindt plaats op 14 januari 2027.</p>
+          <div class="form-actions">
+            <a class="button dark" href="index.html#doneer">Steun de fundraiser</a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-card" aria-label="Informatie over het bolussenpakket">
+        <p class="kicker">Een pakje voor het goede doel</p>
+        <h2>Vijf bolussen. Vijf euro.</h2>
+        <div class="bolus-pack" aria-hidden="true">
+          <span class="bolus"></span><span class="bolus"></span><span class="bolus"></span><span class="bolus"></span><span class="bolus"></span>
+        </div>
+        <div class="fact-list">
+          <div class="fact-row"><span class="micro-label">Per pakje</span><strong>5 bolussen</strong></div>
+          <div class="fact-row"><span class="micro-label">Prijs</span><strong>&euro;5</strong></div>
+          <div class="fact-row"><span class="micro-label">Actiedag</span><strong>14 januari 2027</strong></div>
+          <div class="fact-row"><span class="micro-label">Opbrengst</span><strong>Noah's Ark Uganda</strong></div>
+        </div>
+        <p class="muted">Met uw bestelling helpt u leerlingen van Guido de Br&egrave;s geld op te halen voor opvang, onderwijs en zorg bij Noah's Ark in Uganda.</p>
+      </aside>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var config = window.NAF_CONFIG || {};
+      var apiBase = String(config.ADMIN_API_URL || "").replace(/\/+$/, "");
+      var price = Number(config.BOLUS_PRICE_EUR || 5);
+      var perPackage = Number(config.BOLUSES_PER_PACKAGE || 5);
+      var fundraiserUrl = String(config.FUNDRAISING_URL || "https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark");
+      var deadline = new Date(config.BOLUS_ORDER_DEADLINE || "2027-01-13T23:59:59+01:00");
+      var form = document.getElementById("bolus-form");
+      var packagesInput = document.getElementById("packages");
+      var message = document.getElementById("form-message");
+      var successBox = document.getElementById("success-box");
+      var closedBox = document.getElementById("closed-box");
+      var paymentLink = document.getElementById("payment-link");
+      var currency = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+      if (Date.now() > deadline.getTime()) {
+        form.style.display = "none";
+        closedBox.classList.add("is-visible");
+        return;
+      }
+
+      form.addEventListener("submit", submitOrder);
+      packagesInput.addEventListener("input", updateTotal);
+      document.querySelectorAll("[data-step]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var next = clampPackages(Number(packagesInput.value || 1) + Number(button.dataset.step || 0));
+          packagesInput.value = String(next);
+          updateTotal();
+        });
+      });
+      updateTotal();
+
+      function apiPath(path) { return apiBase + path; }
+      function clampPackages(value) { return Math.min(100, Math.max(1, Math.round(Number(value) || 1))); }
+
+      function updateTotal() {
+        var packages = clampPackages(packagesInput.value);
+        var boluses = packages * perPackage;
+        document.getElementById("package-summary").textContent = packages + (packages === 1 ? " pakje" : " pakjes") + " · " + boluses + " bolussen";
+        document.getElementById("total-value").textContent = currency.format(packages * price);
+      }
+
+      async function submitOrder(event) {
+        event.preventDefault();
+        message.className = "form-message";
+        message.textContent = "Bestelling opslaan...";
+        var submitButton = form.querySelector("button[type='submit']");
+        var originalText = submitButton.textContent;
+        var packages = clampPackages(packagesInput.value);
+        packagesInput.value = String(packages);
+
+        try {
+          submitButton.disabled = true;
+          submitButton.textContent = "Even geduld...";
+          var response = await fetch(apiPath("/api/bolus-orders"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: form.name.value.trim(),
+              email: form.email.value.trim(),
+              phone: form.phone.value.trim(),
+              packages: packages,
+              website: form.website.value
+            })
+          });
+          var body = await response.json().catch(function () { return {}; });
+          if (!response.ok) {
+            throw new Error(body.error || "Bestellen is mislukt. Probeer het opnieuw.");
+          }
+
+          var order = body.order || {};
+          document.getElementById("success-total").textContent = currency.format(Number(order.total_eur || packages * price));
+          document.getElementById("order-code").textContent = order.order_code || "Bestelling opgeslagen";
+          paymentLink.href = body.fundraising_url || fundraiserUrl;
+          form.style.display = "none";
+          successBox.classList.add("is-visible");
+          successBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (error) {
+          message.className = "form-message error";
+          message.textContent = error.message || "Bestellen is mislukt.";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = originalText;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

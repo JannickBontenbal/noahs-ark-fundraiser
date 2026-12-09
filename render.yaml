@@ -26,3 +26,5 @@ services:
         value: "Stichting [naam invullen]"
       - key: TIKKIE_URL
         value: "[Tikkie link invullen]"
+      - key: FUNDRAISING_URL
+        value: https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark?attribution_id=sl:cead965a-749b-4d4f-8b1c-ec9d6052efa0

@@ -638,6 +638,51 @@
       color: var(--coral);
     }
 
+    .order-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      border-bottom: 1px solid var(--border);
+      background: var(--border);
+    }
+
+    .order-stat {
+      display: grid;
+      gap: 3px;
+      padding: 16px;
+      background: var(--background-soft);
+    }
+
+    .order-stat strong {
+      color: var(--text-primary);
+      font-family: var(--display);
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      width: fit-content;
+      padding: 5px 8px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: var(--coral);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-pill.is-paid {
+      color: var(--acid);
+    }
+
+    .table-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -816,7 +861,8 @@
 
       .summary,
       .field-row,
-      .sponsor-logo-tools {
+      .sponsor-logo-tools,
+      .order-stats {
         grid-template-columns: 1fr;
       }
 
@@ -863,6 +909,7 @@
         <span class="user-pill"><span class="presence-dot"></span><span id="active-user">Ingelogd</span></span>
         <div class="presence-tray" id="presence-tray" aria-label="Online teamleden"></div>
         <a class="button" href="changelog.html" target="_blank" rel="noreferrer">Changelog</a>
+        <a class="button" href="#bolus-orders-panel">Bolussen</a>
         <a class="button" href="#contact-panel">Contact</a>
         <a class="button" href="#large-forms-panel">Formulieren</a>
         <button class="button" type="button" id="refresh-button">Vernieuwen</button>
@@ -963,6 +1010,45 @@
       </div>
 
       <div class="section-stack">
+        <section class="panel" id="bolus-orders-panel" aria-labelledby="bolus-orders-heading" data-presence-section="Bolussenbestellingen">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">Actie 14 januari 2027</p>
+              <h2 id="bolus-orders-heading">Bolussenbestellingen</h2>
+            </div>
+            <a class="button" id="bolus-export-link" href="/api/bolus-orders/export.xlsx">Exporteer naar Excel</a>
+          </div>
+          <div class="order-stats" aria-label="Samenvatting bolussenbestellingen">
+            <div class="order-stat"><span class="micro-label">Bestellingen</span><strong id="bolus-order-count">0</strong></div>
+            <div class="order-stat"><span class="micro-label">Pakjes</span><strong id="bolus-package-count">0</strong></div>
+            <div class="order-stat"><span class="micro-label">Nog niet betaald</span><strong id="bolus-unpaid-count">0</strong></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Bestelcode</th>
+                  <th>Naam</th>
+                  <th>Pakjes</th>
+                  <th>Totaal</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Acties</th>
+                </tr>
+              </thead>
+              <tbody id="bolus-orders-body">
+                <tr>
+                  <td class="empty-row" colspan="8">Nog geen bestellingen geladen.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-body">
+            <p class="message" id="bolus-orders-message" aria-live="polite"></p>
+          </div>
+        </section>
+
         <section class="panel" id="contact-panel" aria-labelledby="contact-heading" data-presence-section="Contact">
           <div class="panel-head">
             <div>
@@ -1140,9 +1226,11 @@
       var settingsMessage = document.getElementById("settings-message");
       var actionsMessage = document.getElementById("actions-message");
       var sponsorsMessage = document.getElementById("sponsors-message");
+      var bolusOrdersMessage = document.getElementById("bolus-orders-message");
       var largeFormsMessage = document.getElementById("large-forms-message");
       var contactMessage = document.getElementById("contact-message");
       var donationsBody = document.getElementById("donations-body");
+      var bolusOrdersBody = document.getElementById("bolus-orders-body");
       var largeFormsBody = document.getElementById("large-forms-body");
       var contactBody = document.getElementById("contact-body");
       var actionsEditor = document.getElementById("actions-editor");
@@ -1159,6 +1247,7 @@
         SPONSORS: normalizeSponsors(config.SPONSORS)
       };
       var currentDonations = [];
+      var currentBolusOrders = [];
       var currentLargeForms = [];
       var currentContactMessages = [];
 
@@ -1171,6 +1260,7 @@
       document.getElementById("sponsors-form").addEventListener("submit", handleSponsorsSave);
       document.getElementById("add-sponsor-button").addEventListener("click", addSponsor);
       document.getElementById("refresh-button").addEventListener("click", refreshAll);
+      document.getElementById("bolus-export-link").href = apiPath("/api/bolus-orders/export.xlsx");
       document.getElementById("logout-button").addEventListener("click", handleLogout);
       document.addEventListener("focusin", updatePresenceSectionFromEvent);
       document.addEventListener("click", updatePresenceSectionFromEvent);
@@ -1285,11 +1375,12 @@
         if (localPreview) {
           loadSettingsForm();
           loadAdminData();
+          loadBolusOrders();
           loadContactMessages();
           loadLargeForms();
           return;
         }
-        await Promise.all([loadSettingsForm(), loadAdminData(), loadContactMessages(), loadLargeForms()]);
+        await Promise.all([loadSettingsForm(), loadAdminData(), loadBolusOrders(), loadContactMessages(), loadLargeForms()]);
       }
 
       async function handleLogout(event) {
@@ -1617,6 +1708,34 @@
         }
       }
 
+      async function loadBolusOrders() {
+        if (localPreview) {
+          renderBolusOrders([]);
+          bolusOrdersMessage.className = "message";
+          bolusOrdersMessage.textContent = "Lokale previewmodus: bestellingen verschijnen via de Flask/Supabase admin.";
+          return;
+        }
+
+        try {
+          bolusOrdersMessage.className = "message";
+          bolusOrdersMessage.textContent = "Bestellingen laden...";
+          var response = await fetch(apiPath("/api/bolus-orders"), {
+            credentials: "include"
+          });
+          if (!response.ok) {
+            throw await httpError(response, "Kon bolussenbestellingen niet laden.");
+          }
+          var body = await response.json();
+          currentBolusOrders = body.orders || [];
+          renderBolusOrders(currentBolusOrders);
+          bolusOrdersMessage.textContent = "";
+        } catch (error) {
+          handleAuthError(error);
+          bolusOrdersMessage.className = "message error";
+          bolusOrdersMessage.textContent = error.message || "Kon bolussenbestellingen niet laden.";
+        }
+      }
+
       async function loadLargeForms() {
         if (localPreview) {
           renderLargeForms([]);
@@ -1718,6 +1837,68 @@
           deleteCell.appendChild(button);
           row.appendChild(deleteCell);
           donationsBody.appendChild(row);
+        });
+      }
+
+      function renderBolusOrders(rows) {
+        bolusOrdersBody.innerHTML = "";
+        var packageCount = rows.reduce(function (sum, order) {
+          return sum + (Number(order.packages) || 0);
+        }, 0);
+        var unpaidCount = rows.filter(function (order) { return !order.paid; }).length;
+        document.getElementById("bolus-order-count").textContent = numberFormat.format(rows.length);
+        document.getElementById("bolus-package-count").textContent = numberFormat.format(packageCount);
+        document.getElementById("bolus-unpaid-count").textContent = numberFormat.format(unpaidCount);
+
+        if (!rows.length) {
+          var emptyRow = document.createElement("tr");
+          var emptyCell = document.createElement("td");
+          emptyCell.className = "empty-row";
+          emptyCell.colSpan = 8;
+          emptyCell.textContent = "Nog geen bolussenbestellingen.";
+          emptyRow.appendChild(emptyCell);
+          bolusOrdersBody.appendChild(emptyRow);
+          return;
+        }
+
+        rows.forEach(function (order) {
+          var row = document.createElement("tr");
+          row.appendChild(cell(formatDate(order.created_at)));
+          row.appendChild(cell(order.order_code || ""));
+          row.appendChild(cell(order.name || "Onbekend"));
+          row.appendChild(cell(String(Number(order.packages) || 0)));
+          row.appendChild(cell(currencyFormat.format(Number(order.total_eur) || 0)));
+          row.appendChild(cell([order.email, order.phone].filter(Boolean).join(" · "), !order.email && !order.phone));
+
+          var statusCell = document.createElement("td");
+          var status = document.createElement("span");
+          status.className = "status-pill" + (order.paid ? " is-paid" : "");
+          status.textContent = order.paid ? "Betaald" : "Niet betaald";
+          statusCell.appendChild(status);
+          row.appendChild(statusCell);
+
+          var actionsCell = document.createElement("td");
+          var actions = document.createElement("div");
+          actions.className = "table-actions";
+          var paidButton = document.createElement("button");
+          paidButton.className = "button";
+          paidButton.type = "button";
+          paidButton.textContent = order.paid ? "Maak onbetaald" : "Markeer betaald";
+          paidButton.addEventListener("click", function () {
+            updateBolusPayment(order.id, !order.paid, paidButton);
+          });
+          var deleteButton = document.createElement("button");
+          deleteButton.className = "button danger";
+          deleteButton.type = "button";
+          deleteButton.textContent = "Verwijder";
+          deleteButton.addEventListener("click", function () {
+            deleteBolusOrder(order.id, deleteButton);
+          });
+          actions.appendChild(paidButton);
+          actions.appendChild(deleteButton);
+          actionsCell.appendChild(actions);
+          row.appendChild(actionsCell);
+          bolusOrdersBody.appendChild(row);
         });
       }
 
@@ -1992,6 +2173,76 @@
           handleAuthError(error);
           contactMessage.className = "message error";
           contactMessage.textContent = error.message || "Contactbericht verwijderen is mislukt.";
+          if (button) {
+            button.disabled = false;
+            button.textContent = originalButtonText;
+          }
+        }
+      }
+
+      async function updateBolusPayment(id, paid, button) {
+        bolusOrdersMessage.className = "message";
+        bolusOrdersMessage.textContent = "Betaalstatus opslaan...";
+        var originalButtonText = button ? button.textContent : "";
+        try {
+          if (button) {
+            button.disabled = true;
+            button.textContent = "Opslaan...";
+          }
+          await nextFrame();
+          var response = await fetch(apiPath("/api/bolus-orders/" + encodeURIComponent(id)), {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paid: paid })
+          });
+          if (!response.ok) {
+            throw await httpError(response, "Betaalstatus opslaan is mislukt.");
+          }
+          var body = await response.json();
+          currentBolusOrders = currentBolusOrders.map(function (order) {
+            return order.id === id ? body.order : order;
+          });
+          renderBolusOrders(currentBolusOrders);
+          bolusOrdersMessage.textContent = paid ? "Bestelling gemarkeerd als betaald." : "Bestelling gemarkeerd als niet betaald.";
+        } catch (error) {
+          handleAuthError(error);
+          bolusOrdersMessage.className = "message error";
+          bolusOrdersMessage.textContent = error.message || "Betaalstatus opslaan is mislukt.";
+          if (button) {
+            button.disabled = false;
+            button.textContent = originalButtonText;
+          }
+        }
+      }
+
+      async function deleteBolusOrder(id, button) {
+        if (!window.confirm("Deze bolussenbestelling verwijderen?")) {
+          return;
+        }
+        bolusOrdersMessage.className = "message";
+        bolusOrdersMessage.textContent = "Bestelling verwijderen...";
+        var originalButtonText = button ? button.textContent : "";
+        try {
+          if (button) {
+            button.disabled = true;
+            button.textContent = "Verwijderen...";
+          }
+          await nextFrame();
+          var response = await fetch(apiPath("/api/bolus-orders/" + encodeURIComponent(id)), {
+            method: "DELETE",
+            credentials: "include"
+          });
+          if (!response.ok) {
+            throw await httpError(response, "Bestelling verwijderen is mislukt.");
+          }
+          currentBolusOrders = currentBolusOrders.filter(function (order) { return order.id !== id; });
+          renderBolusOrders(currentBolusOrders);
+          bolusOrdersMessage.textContent = "Bestelling verwijderd.";
+        } catch (error) {
+          handleAuthError(error);
+          bolusOrdersMessage.className = "message error";
+          bolusOrdersMessage.textContent = error.message || "Bestelling verwijderen is mislukt.";
           if (button) {
             button.disabled = false;
             button.textContent = originalButtonText;

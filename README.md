@@ -13,6 +13,8 @@ De website laat zien hoeveel er al is opgehaald, welke acties lopen en hoe mense
 - Een krachtige campagnepagina met voortgangscirkel, totaalbedrag en donatiedoel.
 - Een donatieknop via GoFundMe voor snelle online donaties.
 - Een optie voor grote bedragen via directe bankoverschrijving.
+- Een bolussenbestelpagina voor de actie op 14 januari 2027: vijf bolussen per pakje voor vijf euro.
+- Direct doorbetalen via de bestaande fundraiser na het registreren van een bestelling.
 - Een interactief formulier voor grote donaties met automatisch ingevulde PDF.
 - Duidelijke instructies dat grote overschrijvingen de omschrijving `Actie Guido 2027` moeten gebruiken.
 - Een Noah's Ark-galerij met beelden van het werk in Uganda.
@@ -29,6 +31,7 @@ Het adminpaneel helpt het team de campagne netjes bij te houden:
 - Lopende acties beheren.
 - Sponsors beheren met naam, logo, tier en website.
 - Grote-donatieformulieren bekijken, downloaden als PDF en verwijderen.
+- Bolussenbestellingen bekijken, de betaalstatus bijhouden en exporteren naar Excel.
 - Inloggen met naam en wachtwoord, zodat wijzigingen aan de juiste persoon gekoppeld worden.
 - Een read-only changelog waarin zichtbaar is wie wat heeft toegevoegd, aangepast of verwijderd.
 

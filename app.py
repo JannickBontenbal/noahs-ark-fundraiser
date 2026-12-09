@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 import os
+import threading
 import uuid
 from pathlib import Path
 
@@ -65,6 +66,14 @@ SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 _SUPABASE_ADMIN_CLIENT = None
+
+BOLUS_PRICE_EUR = 5
+BOLUSES_PER_PACKAGE = 5
+BOLUS_ACTION_DATE = "2027-01-14"
+BOLUS_ORDER_DEADLINE = "2027-01-13T23:59:59+01:00"
+DEFAULT_FUNDRAISING_URL = "https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark?attribution_id=sl:cead965a-749b-4d4f-8b1c-ec9d6052efa0"
+BOLUS_ORDERS_KEY = "BOLUS_ORDERS"
+_BOLUS_ORDERS_LOCK = threading.Lock()
 
 app = Flask(__name__, static_folder=None)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-me")
@@ -462,6 +471,87 @@ def clean_text(value, limit=500):
     return str(value or "").strip()[:limit]
 
 
+def normalize_bolus_orders(value):
+    """Return the private bolus-order list in a compact, predictable shape."""
+    if not isinstance(value, list):
+        return []
+
+    orders = []
+    for item in value[:2000]:
+        if not isinstance(item, dict):
+            continue
+        try:
+            packages = int(item.get("packages", 0))
+        except (TypeError, ValueError):
+            continue
+        if packages < 1:
+            continue
+        paid = bool(item.get("paid", False))
+        orders.append({
+            "id": clean_text(item.get("id"), 80) or str(uuid.uuid4()),
+            "order_code": clean_text(item.get("order_code"), 24),
+            "name": clean_text(item.get("name"), 160),
+            "email": clean_text(item.get("email"), 180),
+            "phone": clean_text(item.get("phone"), 80),
+            "packages": packages,
+            "boluses": packages * BOLUSES_PER_PACKAGE,
+            "total_eur": packages * BOLUS_PRICE_EUR,
+            "paid": paid,
+            "created_at": clean_text(item.get("created_at"), 80),
+            "paid_at": clean_text(item.get("paid_at"), 80) if paid else "",
+            "updated_at": clean_text(item.get("updated_at"), 80),
+            "updated_by": clean_text(item.get("updated_by"), 120),
+        })
+    return orders
+
+
+def load_bolus_orders():
+    """Load private orders from Supabase settings, with the local settings fallback."""
+    if has_admin_config():
+        try:
+            response = (
+                supabase_admin()
+                .table("site_settings")
+                .select("value")
+                .eq("key", BOLUS_ORDERS_KEY)
+                .limit(1)
+                .execute()
+            )
+            if response.data:
+                return normalize_bolus_orders(response.data[0].get("value"))
+        except Exception as error:
+            print("Supabase bolus orders load failed:", error)
+    return normalize_bolus_orders(load_settings().get(BOLUS_ORDERS_KEY, []))
+
+
+def save_bolus_orders(orders):
+    """Persist private orders without exposing them through config.js."""
+    normalized = normalize_bolus_orders(orders)
+    saved_anywhere = False
+    if has_admin_config():
+        try:
+            supabase_admin().table("site_settings").upsert(
+                {"key": BOLUS_ORDERS_KEY, "value": normalized},
+                on_conflict="key",
+            ).execute()
+            saved_anywhere = True
+        except Exception as error:
+            print("Supabase bolus orders save failed:", error)
+
+    if not saved_anywhere:
+        settings = load_settings()
+        settings[BOLUS_ORDERS_KEY] = normalized
+        saved_anywhere = save_settings(settings)
+    return saved_anywhere
+
+
+def bolus_orders_open():
+    from datetime import datetime, timezone
+
+    deadline = datetime.fromisoformat(BOLUS_ORDER_DEADLINE)
+    return datetime.now(timezone.utc) <= deadline.astimezone(timezone.utc)
+
+
 def format_dutch_date(value=None):
     from datetime import datetime
 
@@ -619,6 +709,12 @@ def large_donation_page():
     return send_from_directory(BASE_DIR, "large-donation.html")
 
 
+@app.get("/bolussen")
+@app.get("/bolussen.html")
+def bolus_order_page():
+    return send_from_directory(BASE_DIR, "bolussen.html")
+
+
 @app.get("/config.js")
 def config_js():
     config = {
@@ -633,6 +729,11 @@ def config_js():
         "IBAN": get_setting("IBAN", "[IBAN invullen]"),
         "IBAN_NAME": get_setting("IBAN_NAME", "Stichting [naam invullen]"),
         "TIKKIE_URL": get_setting("TIKKIE_URL", "[Tikkie link invullen]"),
+        "FUNDRAISING_URL": get_setting("FUNDRAISING_URL", DEFAULT_FUNDRAISING_URL),
+        "BOLUS_PRICE_EUR": BOLUS_PRICE_EUR,
+        "BOLUSES_PER_PACKAGE": BOLUSES_PER_PACKAGE,
+        "BOLUS_ACTION_DATE": BOLUS_ACTION_DATE,
+        "BOLUS_ORDER_DEADLINE": BOLUS_ORDER_DEADLINE,
         "LARGE_DONATIONS_ENABLED": setting_bool(get_setting("LARGE_DONATIONS_ENABLED", "true"), True),
         "ACTIONS": normalize_actions(get_setting("ACTIONS", DEFAULT_ACTIONS)),
         "SPONSORS": normalize_sponsors(get_setting("SPONSORS", DEFAULT_SPONSORS)),
@@ -972,6 +1073,212 @@ def add_donation():
         current_admin_name() + " voegde " + str(amount) + " EUR toe voor " + (row["donor_name"] or "Anoniem") + ".",
     )
     return jsonify({"donation": donation}), 201
+
+
+@app.post("/api/bolus-orders")
+def create_bolus_order():
+    if not has_admin_config():
+        return jsonify({"error": "Bestellen is tijdelijk niet beschikbaar."}), 500
+    if not bolus_orders_open():
+        return jsonify({"error": "Bestellen is gesloten. De deadline was 13 januari 2027 om 23:59 uur."}), 403
+
+    payload = request.get_json(silent=True) or {}
+    if clean_text(payload.get("website"), 200):
+        return jsonify({"error": "Bestelling kon niet worden verwerkt."}), 400
+    name = clean_text(payload.get("name"), 160)
+    email = clean_text(payload.get("email"), 180)
+    phone = clean_text(payload.get("phone"), 80)
+    try:
+        packages = int(payload.get("packages"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Kies een geldig aantal pakjes."}), 400
+
+    if not name:
+        return jsonify({"error": "Naam is verplicht."}), 400
+    if not email or "@" not in email:
+        return jsonify({"error": "Vul een geldig e-mailadres in."}), 400
+    if packages < 1 or packages > 100:
+        return jsonify({"error": "Kies tussen 1 en 100 pakjes."}), 400
+
+    timestamp = iso_now()
+    order_id = str(uuid.uuid4())
+    order = {
+        "id": order_id,
+        "order_code": "BOL-" + order_id.split("-")[0].upper(),
+        "name": name,
+        "email": email,
+        "phone": phone,
+        "packages": packages,
+        "boluses": packages * BOLUSES_PER_PACKAGE,
+        "total_eur": packages * BOLUS_PRICE_EUR,
+        "paid": False,
+        "created_at": timestamp,
+        "paid_at": "",
+        "updated_at": timestamp,
+        "updated_by": "Website bestelling",
+    }
+
+    with _BOLUS_ORDERS_LOCK:
+        orders = load_bolus_orders()
+        orders.append(order)
+        if not save_bolus_orders(orders):
+            return jsonify({"error": "Kon de bestelling niet opslaan. Probeer het later opnieuw."}), 500
+
+    log_admin_change(
+        "bolussen besteld",
+        "bolus_order",
+        order_id,
+        name + " bestelde " + str(packages) + " pakje(s) bolussen voor " + str(order["total_eur"]) + " EUR.",
+        admin_name="Website bestelling",
+    )
+    return jsonify({
+        "order": order,
+        "fundraising_url": get_setting("FUNDRAISING_URL", DEFAULT_FUNDRAISING_URL),
+    }), 201
+
+
+@app.get("/api/bolus-orders")
+def list_bolus_orders():
+    blocked = admin_required()
+    if blocked:
+        return blocked
+    orders = sorted(load_bolus_orders(), key=lambda item: item.get("created_at", ""), reverse=True)
+    return jsonify({"orders": orders})
+
+
+@app.patch("/api/bolus-orders/<order_id>")
+def update_bolus_order(order_id):
+    blocked = admin_required()
+    if blocked:
+        return blocked
+
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload.get("paid"), bool):
+        return jsonify({"error": "Betaalstatus ontbreekt."}), 400
+    paid = payload["paid"]
+    updated = None
+
+    with _BOLUS_ORDERS_LOCK:
+        orders = load_bolus_orders()
+        for order in orders:
+            if order.get("id") != order_id:
+                continue
+            timestamp = iso_now()
+            order["paid"] = paid
+            order["paid_at"] = timestamp if paid else ""
+            order["updated_at"] = timestamp
+            order["updated_by"] = current_admin_name()
+            updated = order
+            break
+        if updated is None:
+            return jsonify({"error": "Bestelling niet gevonden."}), 404
+        if not save_bolus_orders(orders):
+            return jsonify({"error": "Kon de betaalstatus niet opslaan."}), 500
+
+    log_admin_change(
+        "bolusbetaling bijgewerkt",
+        "bolus_order",
+        order_id,
+        current_admin_name() + " markeerde bestelling " + (updated.get("order_code") or order_id) + (" als betaald." if paid else " als niet betaald."),
+    )
+    return jsonify({"order": updated})
+
+
+@app.delete("/api/bolus-orders/<order_id>")
+def delete_bolus_order(order_id):
+    blocked = admin_required()
+    if blocked:
+        return blocked
+
+    deleted = None
+    with _BOLUS_ORDERS_LOCK:
+        orders = load_bolus_orders()
+        remaining = []
+        for order in orders:
+            if order.get("id") == order_id:
+                deleted = order
+            else:
+                remaining.append(order)
+        if deleted is None:
+            return jsonify({"error": "Bestelling niet gevonden."}), 404
+        if not save_bolus_orders(remaining):
+            return jsonify({"error": "Kon de bestelling niet verwijderen."}), 500
+
+    log_admin_change(
+        "bolusbestelling verwijderd",
+        "bolus_order",
+        order_id,
+        current_admin_name() + " verwijderde bestelling " + (deleted.get("order_code") or order_id) + " van " + (deleted.get("name") or "Onbekend") + ".",
+    )
+    return jsonify({"ok": True})
+
+
+@app.get("/api/bolus-orders/export.xlsx")
+def export_bolus_orders():
+    blocked = admin_required()
+    if blocked:
+        return blocked
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+
+    orders = sorted(load_bolus_orders(), key=lambda item: item.get("created_at", ""))
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Bolussenbestellingen"
+    headers = [
+        "Bestelcode",
+        "Naam",
+        "Aantal pakjes",
+        "Aantal bolussen",
+        "Totaalbedrag",
+        "Betaald",
+        "E-mail",
+        "Telefoon",
+        "Besteld op",
+        "Betaald op",
+    ]
+    sheet.append(headers)
+    for cell in sheet[1]:
+        cell.font = Font(bold=True, color="080806")
+        cell.fill = PatternFill("solid", fgColor="D9FF3F")
+        cell.alignment = Alignment(vertical="center")
+
+    for order in orders:
+        sheet.append([
+            order.get("order_code", ""),
+            order.get("name", ""),
+            int(order.get("packages", 0)),
+            int(order.get("boluses", 0)),
+            float(order.get("total_eur", 0)),
+            "Ja" if order.get("paid") else "Nee",
+            order.get("email", ""),
+            order.get("phone", ""),
+            order.get("created_at", ""),
+            order.get("paid_at", ""),
+        ])
+
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
+    widths = [18, 30, 16, 18, 16, 12, 32, 18, 28, 28]
+    for index, width in enumerate(widths, start=1):
+        sheet.column_dimensions[chr(64 + index)].width = width
+    for cell in sheet["E"][1:]:
+        cell.number_format = 'EUR #,##0.00'
+
+    output = io.BytesIO()
+    workbook.save(output)
+    filename = "bolussenbestellingen-14-januari-2027.xlsx"
+    log_admin_change(
+        "bolusbestellingen geexporteerd",
+        "bolus_order",
+        details=current_admin_name() + " exporteerde " + str(len(orders)) + " bolusbestelling(en) naar Excel.",
+    )
+    return Response(
+        output.getvalue(),
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=" + filename},
+    )
 
 
 @app.post("/api/large-donation-forms")
