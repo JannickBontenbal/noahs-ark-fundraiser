@@ -1210,6 +1210,41 @@
       color: var(--ink);
     }
 
+    .action-card.bolus-action {
+      grid-column: span 12;
+      min-height: 320px;
+      border-color: rgba(217, 255, 63, 0.62);
+      background:
+        linear-gradient(90deg, rgba(8, 8, 6, 0.98) 0%, rgba(8, 8, 6, 0.91) 46%, rgba(8, 8, 6, 0.28) 100%),
+        url("images/bolussen-4.png") right center / 58% auto no-repeat;
+    }
+
+    .action-card.bolus-action p {
+      max-width: 610px;
+      color: rgba(255, 248, 232, 0.78);
+    }
+
+    .bolus-action-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 248, 232, 0.48);
+    }
+
+    .bolus-action-footer .action-status {
+      flex: 1;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .bolus-action-footer .button {
+      flex: 0 0 auto;
+    }
+
     .action-card::before {
       content: attr(data-count);
       position: absolute;
@@ -2196,11 +2231,27 @@
 
       .action-card,
       .action-card.featured,
-      .action-card.coral {
+      .action-card.coral,
+      .action-card.bolus-action {
         grid-column: auto;
         min-height: 240px;
         padding: 22px;
         border-radius: 8px;
+      }
+
+      .action-card.bolus-action {
+        background:
+          linear-gradient(180deg, rgba(8, 8, 6, 0.5) 0%, rgba(8, 8, 6, 0.96) 58%),
+          url("images/bolussen-4.png") center top / cover no-repeat;
+      }
+
+      .bolus-action-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .bolus-action-footer .button {
+        width: 100%;
       }
 
       .sponsors-track {
@@ -2571,7 +2622,26 @@
         </div>
 
         <div class="actions-grid" id="actions-list" aria-label="Lopende fundraisingacties">
-          <article class="action-card featured" data-count="01">
+          <article class="action-card bolus-action" data-count="01" data-fixed-action="bolussen">
+            <div class="action-meta">
+              <span class="action-tag">Bestel nu</span>
+              <span class="action-tag">14 januari</span>
+              <span class="action-tag">4 voor &euro;5</span>
+            </div>
+            <div>
+              <h3>Bestel nu bolussen</h3>
+              <p>Bestel een pakje met vier verse bolussen voor &euro;5 en steun direct onze actie voor Noah's Ark. Bestellen en betalen kan tot en met 13 januari.</p>
+            </div>
+            <div class="bolus-action-footer">
+              <div class="action-status">
+                <span>Actiedag</span>
+                <span>14 januari 2027</span>
+              </div>
+              <a class="button primary" href="bolussen.html">Bestel nu bolussen</a>
+            </div>
+          </article>
+
+          <article class="action-card featured" data-count="02">
             <div class="action-meta">
               <span class="action-tag">Loopt nu</span>
               <span class="action-tag">Schoolactie</span>
@@ -2586,7 +2656,7 @@
             </div>
           </article>
 
-          <article class="action-card coral" data-count="02">
+          <article class="action-card coral" data-count="03">
             <div class="action-meta">
               <span class="action-tag">Binnenkort</span>
               <span class="action-tag">Samen</span>
@@ -2601,7 +2671,7 @@
             </div>
           </article>
 
-          <article class="action-card" data-count="03">
+          <article class="action-card" data-count="04">
             <div class="action-meta">
               <span class="action-tag">Loopt nu</span>
             </div>
@@ -2615,7 +2685,7 @@
             </div>
           </article>
 
-          <article class="action-card" data-count="04">
+          <article class="action-card" data-count="05">
             <div class="action-meta">
               <span class="action-tag">Doorlopend</span>
             </div>
@@ -2629,7 +2699,7 @@
             </div>
           </article>
 
-          <article class="action-card" data-count="05">
+          <article class="action-card" data-count="06">
             <div class="action-meta">
               <span class="action-tag">Team</span>
             </div>
@@ -3136,12 +3206,16 @@
           return;
         }
 
+        var bolusAction = list.querySelector('[data-fixed-action="bolussen"]');
         list.innerHTML = "";
+        if (bolusAction) {
+          list.appendChild(bolusAction);
+        }
         actions.forEach(function (action, index) {
           var article = document.createElement("article");
           var variant = action.variant === "featured" || action.variant === "coral" ? action.variant : "";
           article.className = "action-card" + (variant ? " " + variant : "");
-          article.setAttribute("data-count", String(index + 1).padStart(2, "0"));
+          article.setAttribute("data-count", String(index + 2).padStart(2, "0"));
 
           var meta = document.createElement("div");
           meta.className = "action-meta";

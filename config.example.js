@@ -11,7 +11,7 @@ window.NAF_CONFIG = {
   IBAN_NAME: "Stichting naam",
   TIKKIE_URL: "https://tikkie.me/pay/example",
   FUNDRAISING_URL: "https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark",
-  BOLUS_PRICE_EUR: 4.99,
+  BOLUS_PRICE_EUR: 5,
   BOLUSES_PER_PACKAGE: 4,
   BOLUS_ACTION_DATE: "2027-01-14",
   BOLUS_ORDER_DEADLINE: "2027-01-13T23:59:59+01:00",

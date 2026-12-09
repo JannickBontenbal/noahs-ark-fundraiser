@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bestel bolussen voor de Uganda-actie van Guido de Bres. Vier bolussen per pakje voor €4,99.">
+  <meta name="description" content="Bestel bolussen voor de Uganda-actie van Guido de Bres. Vier bolussen per pakje voor €5.">
   <title>Bolussen bestellen - Noah's Ark Fundraiser</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -378,9 +378,9 @@
           <div class="order-total" aria-live="polite">
             <div>
               <span id="package-summary">1 pakje &middot; 4 bolussen</span>
-              <span>&euro;4,99 per pakje</span>
+              <span>&euro;5 per pakje</span>
             </div>
-            <strong id="total-value">&euro; 4,99</strong>
+            <strong id="total-value">&euro; 5</strong>
           </div>
           <p class="payment-note">Na het opslaan gaat u direct door naar de bestaande fundraiser om het totaalbedrag te betalen. Laat daar alstublieft uw naam zichtbaar en doneer niet anoniem. Gebruik dezelfde naam als in dit bestelformulier, zodat wij uw betaling kunnen herkennen.</p>
           <div class="form-actions">
@@ -392,7 +392,7 @@
 
         <div class="success-box" id="success-box">
           <strong>Bestelling staat klaar. Rond nu de betaling af.</strong>
-          <p>Betaal <strong id="success-total">&euro; 4,99</strong> via de fundraiser. Laat op GoFundMe uw naam zichtbaar en doneer niet anoniem. Gebruik dezelfde naam als hierboven.</p>
+          <p>Betaal <strong id="success-total">&euro; 5</strong> via de fundraiser. Laat op GoFundMe uw naam zichtbaar en doneer niet anoniem. Gebruik dezelfde naam als hierboven.</p>
           <div class="form-actions">
             <a class="button dark" id="payment-link" href="#" target="_blank" rel="noreferrer">Betaal via fundraiser</a>
             <a class="button" href="index.html">Terug naar de site</a>
@@ -411,13 +411,13 @@
 
       <aside class="side-card" aria-label="Informatie over het bolussenpakket">
         <p class="kicker">Een pakje voor het goede doel</p>
-        <h2>Vier bolussen. &euro;4,99.</h2>
+        <h2>Vier bolussen. &euro;5.</h2>
         <figure class="bolus-photo">
           <img src="images/bolussen-4.png" width="1536" height="1024" alt="Vier Zeeuwse bolussen met bruine suiker en kaneel op een donkere schaal">
         </figure>
         <div class="fact-list">
           <div class="fact-row"><span class="micro-label">Per pakje</span><strong>4 bolussen</strong></div>
-          <div class="fact-row"><span class="micro-label">Prijs</span><strong>&euro;4,99</strong></div>
+          <div class="fact-row"><span class="micro-label">Prijs</span><strong>&euro;5</strong></div>
           <div class="fact-row"><span class="micro-label">Actiedag</span><strong>14 januari 2027</strong></div>
           <div class="fact-row"><span class="micro-label">Opbrengst</span><strong>Noah's Ark Uganda</strong></div>
         </div>
@@ -433,7 +433,7 @@
 
       var config = window.NAF_CONFIG || {};
       var apiBase = String(config.ADMIN_API_URL || "").replace(/\/+$/, "");
-      var price = Number(config.BOLUS_PRICE_EUR || 4.99);
+      var price = Number(config.BOLUS_PRICE_EUR || 5);
       var perPackage = Number(config.BOLUSES_PER_PACKAGE || 4);
       var fundraiserUrl = String(config.FUNDRAISING_URL || "https://www.gofundme.com/f/guido-de-bres-voor-noahs-ark");
       var deadline = new Date(config.BOLUS_ORDER_DEADLINE || "2027-01-13T23:59:59+01:00");

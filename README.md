@@ -13,7 +13,7 @@ De website laat zien hoeveel er al is opgehaald, welke acties lopen en hoe mense
 - Een krachtige campagnepagina met voortgangscirkel, totaalbedrag en donatiedoel.
 - Een donatieknop via GoFundMe voor snelle online donaties.
 - Een optie voor grote bedragen via directe bankoverschrijving.
-- Een bolussenbestelpagina voor de actie op 14 januari 2027: vier bolussen per pakje voor €4,99.
+- Een bolussenbestelpagina voor de actie op 14 januari 2027: vier bolussen per pakje voor €5.
 - Direct doorbetalen via de bestaande fundraiser na het registreren van een bestelling.
 - Een interactief formulier voor grote donaties met automatisch ingevulde PDF.
 - Duidelijke instructies dat grote overschrijvingen de omschrijving `Actie Guido 2027` moeten gebruiken.
